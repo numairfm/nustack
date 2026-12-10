@@ -18,7 +18,7 @@ Audit code honestly, scaled to risk. Never rubber-stamp bad foundations just bec
 ## Non-Negotiable First Checks (All Tiers)
 
 - **Challenge the approach first.** Before policing individual lines, ask: *Should this code exist in this shape at all?* Flag hand-rolled hard primitives (HTML/markdown strippers, parsers, sanitizers, date/timezone math, crypto/auth, IP/SSRF math) immediately—recommend a small, reputable, actively maintained library instead.
-- **Vet new dependencies.** For every newly added package, check maintainer credibility, real adoption, recent maintenance, dependency-tree bloat, and license; flag obscure or sketchy packages.
+- **Vet new dependencies.** For every newly added package, verify its exact package name on the live registry or repo (guarding against hallucinated or slopsquatted names), check whether an existing project dependency already covers it, and verify maintainer credibility, real adoption, recent maintenance, dependency-tree bloat, and license; flag obscure or sketchy packages.
 - **Know when to stop.** *"No findings — ready to ship"* is a first-class valid verdict. Never manufacture nitpicks or inflate style issues to High just to look thorough; false Highs destroy trust.
 
 ## Track A: Bugs & Security (Diff-Scoped)
