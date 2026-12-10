@@ -1,0 +1,63 @@
+---
+name: review
+description: Adaptive independent code review covering approach validity, library vetting, bugs, security, code-judo maintainability, and beyond-the-diff blast radius. Use when reviewing a branch or PR, checking what a change could break outside the diff, vetting a diff before merge, or validating assertions about existing code before design.
+---
+
+# Review
+
+Audit code honestly, scaled to risk. Never rubber-stamp bad foundations just because local tests pass, and never invent nitpicks when code is already solid.
+
+## Tier Selection (Adaptive)
+
+1. **Light** (contained 1-file low-risk edit, no security/contract/shared-state impact): author self-checks diff + runs real checks. Zero subagents.
+2. **Standard** (normal feature or bugfix PR): spawn **1 fresh independent reviewer** (who did not write the code) running Approach/Library Vetting + Bugs/Security + Maintainability.
+3. **Deep** (auth/security, data integrity, concurrency, schema/migrations, cross-cutting refactors, >300 LOC or high risk, or explicit deep-review request): pre-gather `git diff` + full contents of changed files, and spawn **2 parallel fresh reviewers** in one turn—**Bugs & Security** vs. **Code-Judo & Maintainability**—so severity never bleeds. Add the **Blast-Radius** track whenever shared contracts, pinned dependencies, or multi-package callers are touched.
+
+**Closed-gate rule:** When an independent review is required, never count self-review, passing tests, or bot approvals as the independent verdict. If no independent reviewer can run, report `BLOCKED: independent review`.
+
+## Non-Negotiable First Checks (All Tiers)
+
+- **Challenge the approach first.** Before policing individual lines, ask: *Should this code exist in this shape at all?* Flag hand-rolled hard primitives (HTML/markdown strippers, parsers, sanitizers, date/timezone math, crypto/auth, IP/SSRF math) immediately—recommend a small, reputable, actively maintained library instead.
+- **Vet new dependencies.** For every newly added package, check maintainer credibility, real adoption, recent maintenance, dependency-tree bloat, and license; flag obscure or sketchy packages.
+- **Know when to stop.** *"No findings — ready to ship"* is a first-class valid verdict. Never manufacture nitpicks or inflate style issues to High just to look thorough; false Highs destroy trust.
+
+## Track A: Bugs & Security (Diff-Scoped)
+
+- **Scope strictly to ADDED or MODIFIED code.** Do not dump pre-existing legacy issues from untouched code.
+- **Hunt four categories:**
+  1. **Breaking functionality:** trace cross-package and client/server side effects end-to-end.
+  2. **Security & data integrity:** auth/authz boundaries, injection, secret handling, races, atomic guards.
+  3. **Devex regressions:** broken local setup—secret path changes, renamed/new required env vars, port remaps, mandatory new scripts/manual installs (normal package-manager deps and optional alternative scripts are not devex breaks).
+  4. **Feature-gate leaks:** gated or internal-only functionality leaking through subtle paths.
+- **Intended-breakage filter:** Suppress findings when breaking behavior or removing a safeguard is the PR's explicit, constrained goal—*unless* the author appears blind to full impact, under-weighting risk, or acting unsafely.
+- **Zero unfinished research:** Never write *"issue X unless the backend handles it"* when backend code is in the repo. Trace to ground truth before reporting.
+- **Fresh-eyes ordering:** Complete your independent audit **before** reading PR/bot comments. Afterward, if you found medium-to-high issues (or a PR exists), inspect PR/bot threads (`gh`) to catch anything you missed, evaluate each on merits, and explicitly attribute bot/human-sourced findings.
+
+## Track B: Code-Judo & Maintainability
+
+Do not approve solely because behavior works. Actively hunt for **"code judo"**—structural reframings that preserve behavior while deleting entire branches, modes, helpers, or layers.
+
+**Presumptive blockers (require strong justification):**
+- Pushing a file from `<1,000` lines to `>1,000` lines without decomposing first.
+- Ad-hoc special-case conditionals bolted onto busy existing flows; one-off booleans or nullable modes.
+- Feature-specific logic leaking into shared paths; bespoke helpers duplicating canonical repo utilities.
+- Thin identity/pass-through wrappers, unnecessary casts/`any`/`unknown`, or silent fallbacks papering over unclear invariants.
+- Unnecessary sequential async orchestration or non-atomic related state updates when a cleaner structure is obvious.
+
+## Track C: Blast Radius (Beyond the Diff — Pre-Design or Pre-Merge)
+
+Run before design when a brief asserts something about existing code (*"make X public"*, *"X already handles Y"*), and before merge on risky or shared-surface diffs. Listing grep callers is not the job—find what grep misses: pinned dependency source + local patches, execution/teardown timing (microtasks, unmount), wire JSON, DB columns, cross-language consumers, feature flags, and code 3 hops downstream.
+
+**Collapse to "the one fact it's safe because of" and climb the 5-rung certainty ladder:**
+1. *You said so* — worthless on its own.
+2. *Cited `file:line` or library source.*
+3. *Walked the failure path step-by-step and proved unreachable.*
+4. *Ran real code* — a small script or test importing the **exact pinned library the app ships** and calling the risky function, failing loud if wrong.
+5. *Reproduced in the running app.*
+
+Report which rung each safety fact reached, or explicitly mark it **`unproven`**. Separate **Confirmed Risks** (likelihood, impact, `file:line`, proof) from **Cleared** checks (negative searches count; never invent callers).
+
+## Synthesis & Output
+
+- When running parallel tracks, deduplicate findings, weight overlaps higher, resolve disagreements with judgment, and never paste raw subagent dumps. For large fanned-out reviews, keep the summary readable (~200 lines of prose paragraphs) and save deep evidence in per-subsystem files on disk.
+- No nested subagents inside reviewers. End with a plain verdict (`PASS`, `PASS WITH NOTES`, `CHANGES NEEDED`, or `BLOCKED`) and prioritized findings (structural/security first, zero low-value nit floods).

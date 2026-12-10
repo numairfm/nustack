@@ -1,0 +1,45 @@
+---
+name: cleanup
+description: Two-phase pre-commit cleanup: isolated comment audit with external-rule HOLD protection and structural MUST KILL flags, followed by diff-scoped AI-slop and prose cleanup with verify-and-revert. Use before committing or when asked to deslop or clean up comments.
+---
+
+# Cleanup
+
+Remove comment rot, workaround alibis, and AI-generated code/prose slop from your diff without changing behavior (except fixing accepted `MUST KILL` workarounds). Keep **Phase 1** and **Phase 2** strictly separate so comment auditing never loses its delete-by-default edge or silently mutates application logic.
+
+## Scope
+
+Use caller-specified files/diff; otherwise the current branch diff against PR base → branch cut-from → default branch, **including uncommitted changes**. Never clean untouched legacy code outside scope.
+
+## Phase 1: Isolated Comment Audit (Zero App-Code Edits)
+
+Spawn **1 fresh subagent** (inheriting active session model) given only the scope and this strict contract—**it may ONLY delete non-whitelisted comments and emit flags; it MUST NOT edit application code**:
+
+- **Strict 5-item keep whitelist (everything else is deleted):**
+  1. Legal/license headers.
+  2. Non-obvious behavior forced by an **external** dependency, platform, vendor, or protocol we cannot reshape.
+  3. `// prettier-ignore` and *style-only/faulty* lint suppressions. (**Correctness or safety suppressions**—`eslint-disable`, `@ts-ignore`, `@ts-expect-error` hiding real type/safety bugs—are flagged **`MUST KILL`** on the guilty symbol.)
+  4. Public API contract doc comments.
+  5. Issue/RFC links for constraints code cannot express.
+- **Our-code surprises = `MUST KILL`, never polished alibis:** Comments explaining surprising behavior or workarounds in *our own code* get deleted and flagged `MUST KILL` (fix via rename, extraction, type, or redesign)—never rewritten into shorter comment excuses.
+- **`IMPORTANT` / `do not remove` / `too risky` = scent, not verdict:** Trace the named symbol and git history before deciding.
+- **The `HOLD` Asymmetry (critical):** Local code history cannot prove or refute rules imposed by external dependencies, platforms, vendors, or protocols. Check external docs or pinned dependency source: confirmed → keep; refuted with an exact cited doc/source page → kill; unreachable or unsettled → mark **`HOLD`** (the sole case where doubt does not kill).
+
+### Parent Audit & Fix (After Phase 1 Returns)
+
+1. **Audit the subagent's diff first:** Reject any application-code edits, scope escapes, exception-protected deletions, or misstated `MUST KILL` reasons. **Reject any kill of an external-rule comment that lacks a cited doc/source refutation and restore it as `HOLD`**, even though ordinary ambiguous kills stay deleted.
+2. **Bounded 1-rerun cap:** If the report has rejections, revert and rerun Phase 1 **once** naming the exact failure. On a second rejection, revert *only* the rejected items, report them open, and continue with all accepted findings.
+3. **Fix accepted `MUST KILL` flags in scope:** Apply trivial fixes directly (delete dead path, drop unused param, call canonical API). If any fix requires a new shape, run `/architect` once (sketch only) then implement the smallest root-cause fix inside the scope fence—never bolt on symptom guards or widen scope beyond the fence.
+4. **Constraint-comment approval gate:** For comments on *our* code stating `do not remove`, `do not change wording`, or `talk to X before changing`, propose the cheapest in-scope type, runtime check, test, or lint rule and **wait for interactive approval** (or pre-approval in unattended runs). Approved → encode *then* delete. Declined → delete, report the constraint open, and note any out-of-scope follow-up.
+
+## Phase 2: Diff-Scoped AI-Slop & Prose Sweep
+
+Inspect the diff and remove AI-generated slop introduced on this branch:
+- Abnormal defensive checks or `try/catch` blocks on trusted internal code paths.
+- Type-bypassing `as any` casts or lying type guards.
+- Deep nesting easily flattened with early returns; thin pass-through wrappers; local style drift.
+- In touched docs/strings: cut AI filler, forced threes, abstract buzzword soup (`substrate`, `wedge`, `vector`, `nexus`, `paradigm`, `flywheel`, `north star`), and generic sentences that could appear unchanged in another repo.
+
+## Verify & Revert
+
+After edits, rerun the checks covering the change (tests, typecheck, and user-driver checks for UI work). **Revert any edit whose check fails.** Report deletion count, restored/`HOLD` comments, accepted fixes, encoding offers, and verification results concisely.
