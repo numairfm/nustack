@@ -44,7 +44,7 @@ python3 - "$REPO_ROOT" "$MAX_SKILL_BYTES" <<'PY' || FAILURES=$((FAILURES + 1))
 import glob, os, re, sys
 root = sys.argv[1]
 max_bytes = int(sys.argv[2])
-manual_only = {"sharpen", "arena", "interrogate", "ship"}
+manual_only = {"sharpen", "arena", "interrogate"}
 skills = sorted(glob.glob(os.path.join(root, "skills", "*", "SKILL.md")))
 if not skills:
     print("FAIL  no skills found under skills/*/SKILL.md", file=sys.stderr)

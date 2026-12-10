@@ -1,10 +1,9 @@
 ---
-name: ship
-description: Five explicit mutation-scoped PR and git workflows: prepare/open PR, watch/triage CI & review comments, resolve merge conflicts, tidy commit history with tree-identity proof, and safely merge/restack/clean up worktrees. Manual-only; use for /ship.
-disable-model-invocation: true
+name: pr
+description: Five explicit mutation-scoped PR and git workflows: prepare/open PR, watch/triage CI & review comments, resolve merge conflicts, tidy commit history with tree-identity proof, and safely merge/restack/clean up worktrees. Use for /pr or any PR, CI, conflict, or branch-landing task.
 ---
 
-# Ship
+# PR
 
 Handle git, PRs, CI, and landing with strict safety invariants. **Pick one explicit mode below** so read/triage runs never silently rewrite history or merge.
 

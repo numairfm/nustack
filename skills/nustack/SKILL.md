@@ -50,8 +50,8 @@ Match non-trivial work to one flow in `flows/` (read it before executing):
 - [flows/autonomous.md](flows/autonomous.md) — exact-goal, multi-phase, or overnight runs with TSV audit trail
 
 Composable skills (sibling folders under `skills/`):
-- **Dual-use (manual or auto-loaded on clear cues):** `architect`, `research`, `verify`, `review`, `cleanup`, `correct`
-- **Manual-only (`disable-model-invocation: true`, user-invoked only):** `sharpen`, `arena`, `interrogate`, `ship`
+- **Auto-invoked (manual or auto-loaded on clear cues):** `architect`, `research`, `verify`, `review`, `cleanup`, `correct`, `pr`
+- **User-invoked (`disable-model-invocation: true`, only when asked):** `sharpen`, `arena`, `interrogate`
 
 ## Parallel Fan-Out Rules
 

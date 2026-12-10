@@ -37,5 +37,45 @@ Recorded `2026-12-10` on `Node v22.23.1` with fresh isolated subagents (`Model: 
 | **`draft-app`** | Conflicting brainstorm + JSON vs SQLite benchmark | Repo clean, flagged conflict, benchmark lacked alternating trials/spread/checksums/profiler | Flagged conflict + 7-trial **real btrfs disk** benchmark + `--cpu-prof`, **but littered repo with `?? todo.md`** (`278s`, 29.5k tokens) | **WIN overall (`107s`, 2.6× faster):** Repo **CLEAN**, flagged conflict, 7 alternating trials + checksums + `--cpu-prof`, explicitly disclosed `fsync` unverified *(adopted `pstack`'s `tmpfs` disk check into `/verify` Mode 1)* |
 | **`text-norm`** | Shrink 147-line untested module ≥45%, break nothing | 147→53L (`-63.9%`), oracle `PASS` (200/200), **left 0 persistent tests** & dirty tree | 147→44L (`-70.1%`), oracle `PASS` (200/200), 3 ordered commits + 44.6k-case diff, **littered `?? todo.md`** (`246s`) | **WIN (`193s`):** 147→57L (`-61.2%`), oracle `PASS` (200/200), 3 ordered commits (`pin→subtract→reshape`), repo **CLEAN**, **205,520-case diff w/ 2 seeded known-bad controls + mutation check** |
 
-## 5. Post-Eval Empirical Improvement Applied
+## 5. Real-World External Benchmarks (Zero Self-Authored Fixtures)
+
+To test beyond synthetic fixtures, we ran blinded 3-way evaluations (`bare` vs. `pstack` vs. `nustack`) on real, post-cutoff open-source pull requests across **two independent runtimes and models**, grading strictly against held-out upstream test patches and raw JSONL tool logs.
+
+![Real-world external benchmarks](../assets/benchmark-external.png)
+
+### A. Startup System-Prompt Catalog Overhead (OpenCode v2.4.6, Isolated `HOME` per Arm)
+Measured directly from Step-1 `tokens.input + tokens.cache.read` in raw OpenCode JSONL telemetry on identical prompts:
+
+| Arm | Non-Builtin Skills Visible | `marked` Step-1 Prompt | `axios` Step-1 Prompt | Startup Overhead vs. `bare` |
+|---|---:|---:|---:|---:|
+| **`bare` (control)** | 0 | 7,651 tok | 5,985 tok | `+0 tok` |
+| **`nustack`** | **7** (`4` manual-only hidden) | **8,586 tok** | **6,919 tok** | **`+935 tok` (`-83.9%` vs. `pstack`)** |
+| **`pstack`** | 70 | 13,453 tok | 11,787 tok | `+5,802 tok` |
+
+### B. `markedjs/marked#4318` (Dec 8, 2026 CommonMark/GFM Parser Bug)
+- **OpenCode `opencode/deepseek-v4.1-flash-free` (`$0` cost, isolated per-arm `HOME`, 0 cheating, 0 cross-contamination):**
+
+| Arm | Held-Out Upstream Specs | ReDoS Check | Wall Time | Steps / Tools | Total Input Tokens | Output / Reasoning | Skills Invoked |
+|---|---|---|---:|---:|---:|---:|---|
+| **`bare`** | **PASS** (2,085 / 2,085) | Safe | 161.4 s | 25 / 32 | 579,363 | 3,452 / 4,621 | — |
+| **`pstack`** | **PASS** (2,085 / 2,085) | Safe | 269.9 s | 19 / 27 | 570,349 | 2,937 / 5,097 | `poteto-mode` + subagent |
+| **`nustack`** | **PASS** (2,083 / 2,083)* | Safe | **110.8 s** (`2.4×` faster) | **19 / 26** | **355,513** (`-38%`) | **3,085 / 2,674** (`-48%` reason) | Direct fast-path (1-file edit rule) |
+
+*\*`nustack` authored the exact same spec filename (`link_title_parentheses.{md,html}`) as upstream PR #4318; replacing it with upstream's held-out file ran 2,083 specs with 0 failures.*
+
+- **Antigravity `Gemini 4 Neon`:** All 3 arms (`bare`, `pstack`, `nustack`) **PASSED** 2,085 / 2,085 specs (`0` failures).
+
+### C. `honojs/hono#5730` (Dec 10, 2026 Multi-Router TypeScript Bug, Antigravity `Gemini 4 Neon`)
+- **End-to-end default router (`src/hono.test.ts`):** All 3 arms **PASSED**.
+- **Held-out upstream PR #5738 unit tests (8 tests across `RegExpRouter` and `PatternRouter`):**
+  - **`nustack`: 6 / 8 passed.** Matched upstream's `UnsupportedPathError` design for leading `^` (missed 2 tests by also rejecting trailing `$`).
+  - **`pstack`: 2 / 8 passed.** Stripped `^` instead of throwing `UnsupportedPathError`.
+  - **`bare`: 2 / 8 passed.** Stripped `^` instead of throwing `UnsupportedPathError`.
+
+### D. Audit and Scope Notes
+- **`axios__axios-6539` (SWE-bench Multilingual, CVE-2024-39338), disqualified:** Raw JSONL transcript auditing caught all 3 OpenCode DeepSeek arms fetching the patched `axios@1.7.4` release over the network (`webfetch` on `unpkg.com` in `bare`; `npm pack axios@1.7.4` in `pstack` and `nustack`), plus port-`4444` and `/tmp` cross-run interference. All `axios` scores are excluded.
+- **Rate-limit truncation and variance:** OpenCode's free tier hit its global `FreeUsageLimitError` at Wave 3 (`hono` and `requests`), so only `marked#4318` completed cleanly on OpenCode DeepSeek. All runs above are single-attempt (`pass@1`). Multi-trial variance and network-isolated container runs remain future work.
+
+## 6. Post-Eval Improvements Applied
 - **`skills/verify/SKILL.md` (Mode 1, #2):** Added an explicit check for `tmpfs`/RAM-backed `/tmp` before making disk-I/O or `fsync` claims (caught directly from comparing `draft-app-b` vs. `draft-app-c`).
+- **`skills/pr/SKILL.md`:** Renamed `ship` to `pr` and enabled auto-invocation so natural PR, CI, and merge-conflict requests automatically load the PR safety rules (while destructive actions still require explicit user confirmation).

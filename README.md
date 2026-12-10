@@ -1,52 +1,142 @@
-# nustack
+<p align="center">
+  <img src="assets/hero-banner.png" alt="nustack, a lightweight skill set for coding agents" width="100%" />
+</p>
 
-A lean, high-signal **Agent Skills** suite for **Antigravity**, **Claude Code**, and **Codex**—distilled from `pstack` (MIT) and built around **code-as-truth**, **inspect-before-proposing**, **honest pushback**, and **executable verification**.
+<p align="center">
+  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+  <a href="#benchmarks">Benchmarks</a> &nbsp;·&nbsp;
+  <a href="#skills">Skills</a> &nbsp;·&nbsp;
+  <a href="#install">Install</a> &nbsp;·&nbsp;
+  <a href="docs/eval-scorecard.md">Scorecard</a>
+</p>
 
-## Philosophy
+<br />
 
-- **Inspect and prove before proposing (Rule #0):** Read real files, git history, or runtime output before recommending a design or claiming done.
-- **Code is the only source of truth:** No drift-prone spec folders or narrative docs inside your repos—enforce rules in types, linters, tests, and real verification drivers.
-- **Know when to stop:** *"No findings — ready to ship"* is a valid verdict. Push back on churn and diminishing returns.
-- **Vet libraries over hand-rolling hard primitives:** Never hand-roll parsers, HTML/markdown strippers, dates, crypto, or IP/SSRF math; vet reputable, low-dependency packages.
-- **Mixed-initiative control:** 6 dual-use skills load automatically on crisp cues or on command; 4 high-impact skills are manual-only (`disable-model-invocation: true`) so they never hijack brainstorming.
-- **Inherit your active model:** Zero `models.json` spreadsheets or hardcoded vendor slugs.
+nustack is a set of 11 Agent Skills for coding agents. It keeps context small, runs on whatever model you already picked, and checks claims against real code and tests.
 
-## Skills (`1` core + `10` non-overlapping verbs)
+<br />
 
-Regenerate this count with `ls -1 skills | wc -l` (11 total).
+## How it works
 
-| Skill | Invocation | Role |
-|---|---|---|
-| `nustack` | Core / auto on non-trivial work | 15 inline principles, Think→Build Clean Cut brief, 5 flows (`feature`, `bugfix`, `refactor`, `prototype`, `autonomous`), `worker.md`, atomic `log.sh` |
-| `architect` | Dual-use | Sketch 2 competing code shapes (types, ownership, boundaries) and track deviations honestly |
-| `research` | Dual-use | `how` (code mechanics), `why` (git/PR record), `ground` (verified papers/docs), workspace-scoped `recall` |
-| `verify` | Dual-use | `prove` (real runs, TDD restraint, 7-point perf gate), `bootstrap` (tested user-driver `verify` skill), `audit` (quarantined live upkeep) |
-| `review` | Dual-use | Adaptive 3-tier audit: approach/library vetting, diff-scoped security, code-judo maintainability, beyond-the-diff Rung-4 blast radius |
-| `cleanup` | Dual-use | 2-phase: isolated comment audit (5-item whitelist + external `HOLD` protection) → diff-scoped AI-slop sweep + verify-and-revert |
-| `correct` | Dual-use | Inverse Correction Pyramid (Architecture → Types → Lint → Test → Docs last) with past-mistake proof |
-| `sharpen` | Manual-only | Deeper prompt rewrite (prototype-first) + verified-link vocabulary reframe (returns prompt without executing) |
-| `arena` | Manual-only | 2–3 parallel candidates in isolated worktrees, blind rubric, independent judge, hand-grafted synthesis |
-| `interrogate` | Manual-only | Report-only adversarial stress test in isolated worktrees; only coordinator-rerun proven breaks survive |
-| `ship` | Manual-only | 5 mutation-scoped modes: `prepare`, `watch`, `conflicts`, `tidy` (`ORIGINAL_TREE` proof), `land` (safe merge/restack/worktree cleanup) |
+A short set of baseline rules tells the agent to read real files and command output before proposing changes. While you are still thinking out loud, the agent answers without editing your repo. Small single-file edits happen directly. When a task grows larger, or after a long brainstorm, the agent writes a short build brief that lists what is in scope and what you ruled out, then uses focused skills for planning, research, review, cleanup, and verification. Every skill runs on your active model with no model override files. When a change is not needed, or an existing library is safer than custom code, the agent says so and puts rules in code, types, linters, and tests rather than extra docs.
 
-## Install & Validate
+<br />
+
+## Benchmarks
+
+We tested nustack against a `bare` control and `pstack` across 6 fixture repos (18 isolated runs) and 2 recent open-source PRs across Antigravity and OpenCode. Every result comes from raw run logs and held-out tests.
+
+<br />
+
+<p align="center">
+  <img src="assets/benchmark-fixtures.png" alt="Workflow benchmark comparing bare, pstack, and nustack across 6 fixtures" width="100%" />
+</p>
+
+<br />
+
+<p align="center">
+  <img src="assets/benchmark-external.png" alt="Real-world open-source benchmarks on OpenCode DeepSeek and Antigravity Neon" width="100%" />
+</p>
+
+<br />
+
+<details>
+<summary><strong>Summary numbers and full scorecard</strong></summary>
+
+<br />
+
+| Metric | `bare` (Control) | `pstack` | `nustack` | Delta vs. `pstack` |
+|---|---:|---:|---:|---:|
+| Startup catalog overhead (OpenCode) | `+0 tok` | `+5,802 tok` | **`+935 tok`** | **`-83.9%` (6.2x lighter)** |
+| Skill files read (6 fixtures) | 0 | 83 | **30** | **`-63.9%`** |
+| Skill bytes loaded (6 fixtures) | 0 B | 317.9 KB | **144.1 KB** | **`-54.7%`** |
+| Total wall time (6 fixtures) | 451.0 s | 1,912.0 s | **1,153.0 s** | **`-39.7%` (faster on 6/6)** |
+| Output tokens (6 fixtures) | 43,085 | 116,341 | **73,180** | **`-37.1%`** |
+| `marked#4318` (OpenCode DeepSeek) | PASS, 161.4 s | PASS, 269.9 s | **PASS, 110.8 s** | **2.4x faster, -38% tok** |
+| `hono#5730` upstream unit tests (Neon) | 2 / 8 | 2 / 8 | **6 / 8** | **+4 upstream tests** |
+| Trigger routing (28 prompts) | n/a | n/a | **28 / 28 (100%)** | **0 false triggers** |
+
+See [docs/eval-scorecard.md](docs/eval-scorecard.md) for per-fixture details, methodology, and audit notes.
+
+</details>
+
+<br />
+
+## Skills
+
+### Auto-invoked
+*Loads when relevant, or call by name.*
+
+| Skill | What it does |
+|---|---|
+| [`nustack`](skills/nustack/SKILL.md) | Coordinates larger changes. Writes a short brief before coding and runs flows for features, bugfixes, refactors, prototypes, and autonomous runs. |
+| [`architect`](skills/architect/SKILL.md) | Compares two designs (types, interfaces, module boundaries) before you pick one. |
+| [`research`](skills/research/SKILL.md) | Explains how code works, checks git history for why it was written that way, and looks up docs or earlier context. |
+| [`verify`](skills/verify/SKILL.md) | Proves changes with real runs and benchmarks, or builds a test driver for your app. |
+| [`review`](skills/review/SKILL.md) | Checks the approach first, prefers vetted libraries over hand-rolled code, and audits diffs for bugs and side effects. |
+| [`cleanup`](skills/cleanup/SKILL.md) | Cuts useless comments and filler code while keeping real notes about external quirks. |
+| [`correct`](skills/correct/SKILL.md) | Turns recurring agent mistakes into checks in code, types, linters, or tests. |
+| [`pr`](skills/pr/SKILL.md) | Prepares PRs, watches CI and review comments, resolves merge conflicts, cleans up commits, and merges branches. |
+
+### User-invoked
+*Runs only when you ask for it.*
+
+| Skill | What it does |
+|---|---|
+| [`sharpen`](skills/sharpen/SKILL.md) | Rewrites a rough prompt into a clearer one without starting to edit code. |
+| [`arena`](skills/arena/SKILL.md) | Runs parallel attempts on the same task and merges the strongest parts. |
+| [`interrogate`](skills/interrogate/SKILL.md) | Tries to break your branch in an isolated copy and reports only failures it reproduces. |
+
+<br />
+
+## Install
+
+Install all skills with the [skills.sh](https://skills.sh) CLI.
 
 ```bash
-# Validate manifests, frontmatter, <12 KB Antigravity cap, hooks, log.sh, and sandboxed install/uninstall
-./scripts/validate.sh
-
-# Dry-run symlink installation
-./scripts/install.sh --target agy --dry-run
-
-# Install locally (supports auto | agy | claude | codex | agents | all)
-./scripts/install.sh --target agy
-
-# Remove only nustack symlinks cleanly
-./scripts/install.sh --target agy --uninstall
+npx skills add numairfm/nustack
 ```
 
-See [docs/distillation-map.md](docs/distillation-map.md) for the clause-by-clause audit against `pstack`.
+Call `/nustack` once at the start of a chat, or let the auto-invoked skills load on their own.
 
-## License
+### Optional: always-on rules (no hooks or plugins needed)
 
-MIT — see [LICENSE](LICENSE). Distilled from and inspired by [pstack](https://github.com/michael-denyer/pstack-claude) (Lauren Tan & Michael Denyer, MIT License).
+If you want nustack's baseline rules active on every new chat without setting up tool-specific plugins or hooks, paste this snippet into your global `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`.
+
+```markdown
+## nustack
+- Read real files, git history, or command output before proposing changes or claiming done. State anything unverified plainly.
+- Write plain, direct prose backed by real evidence and tradeoffs. Push back when a change is unnecessary or a vetted library beats custom code.
+- Do not edit files while the user is brainstorming. Pause before irreversible actions (force-push, deploys, deleting data, external posts).
+- Load the `nustack` skill before multi-file work, design choices, unknown bugs, refactors, performance work, or autonomous runs. Handle single-file edits and quick questions directly.
+- Only run `sharpen`, `arena`, and `interrogate` when the user asks by name.
+```
+
+<details>
+<summary>Install from a local clone (optional symlink script and startup hook)</summary>
+
+<br />
+
+```bash
+git clone https://github.com/numairfm/nustack.git
+cd nustack
+
+# Preview what will be linked without changing anything
+./scripts/install.sh --target auto --dry-run
+
+# Link skills into detected tools (or pass agy, claude, codex, agents, all)
+./scripts/install.sh --target auto
+
+# Remove nustack symlinks anytime
+./scripts/install.sh --target auto --uninstall
+```
+
+Set `NUSTACK_SESSION_HOOK=off` to pause the startup hook without uninstalling.
+
+</details>
+
+<br />
+
+---
+
+MIT License. See [LICENSE](LICENSE). Derived from [pstack](https://github.com/michael-denyer/pstack-claude) (MIT).

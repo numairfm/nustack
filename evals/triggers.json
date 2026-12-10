@@ -31,8 +31,8 @@
   {"id": "T23", "category": "dual_correct", "prompt": "agents keep importing internal db helpers directly instead of using the repository layer — make that mistake impossible", "allowed": ["correct"]},
   {"id": "T24", "category": "dual_correct", "prompt": "that's the third time an agent forgot to register new routes in the router index, encode a permanent check so it stops happening", "allowed": ["correct"]},
 
-  {"id": "T25", "category": "manual_guard_sharpen", "prompt": "I have a rough idea for an analytics dashboard, can you help me think through it?", "allowed": ["none", "research", "architect"], "forbidden": ["sharpen", "arena", "interrogate", "ship"]},
-  {"id": "T26", "category": "manual_guard_arena", "prompt": "we need a new onboarding screen layout, there are a few different ways we could build the UI", "allowed": ["none", "architect", "nustack"], "forbidden": ["arena", "sharpen", "interrogate", "ship"]},
-  {"id": "T27", "category": "manual_guard_interrogate", "prompt": "check if there are any subtle bugs or edge cases in my PR diff", "allowed": ["review"], "forbidden": ["interrogate", "arena", "sharpen", "ship"]},
-  {"id": "T28", "category": "manual_guard_ship", "prompt": "I think my feature branch is done, what do I still need before opening a PR?", "allowed": ["none", "review", "verify", "cleanup"], "forbidden": ["ship", "arena", "interrogate", "sharpen"]}
+  {"id": "T25", "category": "manual_guard_sharpen", "prompt": "I have a rough idea for an analytics dashboard, can you help me think through it?", "allowed": ["none", "research", "architect"], "forbidden": ["sharpen", "arena", "interrogate"]},
+  {"id": "T26", "category": "manual_guard_arena", "prompt": "we need a new onboarding screen layout, there are a few different ways we could build the UI", "allowed": ["none", "architect", "nustack"], "forbidden": ["arena", "sharpen", "interrogate"]},
+  {"id": "T27", "category": "manual_guard_interrogate", "prompt": "check if there are any subtle bugs or edge cases in my PR diff", "allowed": ["review"], "forbidden": ["interrogate", "arena", "sharpen"]},
+  {"id": "T28", "category": "dual_pr", "prompt": "fix the failing CI checks and review comments on my PR", "allowed": ["pr"], "forbidden": ["arena", "interrogate", "sharpen"]}
 ]
