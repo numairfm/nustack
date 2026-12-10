@@ -62,7 +62,7 @@ link_one() {
   fi
   run_cmd mkdir -p "$parent"
   run_cmd ln -s "$src" "$dst"
-  printf 'linked: %s -> %s\n' "$dst" "$src"
+  [ "$DRY_RUN" -eq 0 ] && printf 'linked: %s -> %s\n' "$dst" "$src" || true
 }
 
 unlink_one() {
@@ -78,7 +78,7 @@ unlink_one() {
   case "$cur" in
     "$expected_prefix"|"$expected_prefix"/*)
       run_cmd rm "$dst"
-      printf 'removed: %s\n' "$dst"
+      [ "$DRY_RUN" -eq 0 ] && printf 'removed: %s\n' "$dst" || true
       ;;
     *)
       echo "skip (points elsewhere: $cur): $dst" >&2
@@ -118,9 +118,11 @@ apply_target() {
       ;;
     claude)
       apply_skills_dir "$TARGET_HOME/.claude/skills"
+      [ "$ACTION" = install ] && printf 'note: skills-only Claude install does not wire SessionStart hooks; add a short CLAUDE.md pointer or install as a plugin.\n' || true
       ;;
     codex)
       apply_skills_dir "$TARGET_HOME/.codex/skills"
+      [ "$ACTION" = install ] && printf 'note: skills-only Codex install does not wire SessionStart hooks; add a short AGENTS.md pointer or install as a plugin.\n' || true
       ;;
     agents)
       apply_skills_dir "$TARGET_HOME/.agents/skills"

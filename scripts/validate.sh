@@ -116,16 +116,18 @@ import json, os, subprocess, sys
 root = sys.argv[1]
 hook = os.path.join(root, "hooks", "session-start.sh")
 
+base_env = {k: v for k, v in os.environ.items() if k != "NUSTACK_SESSION_HOOK"}
+
 # agy -> valid JSON with injectSteps[0].systemMessage.systemMessage
-res = subprocess.run([hook, "agy"], capture_output=True, text=True, check=True)
+res = subprocess.run([hook, "agy"], capture_output=True, text=True, env=base_env, check=True)
 data = json.loads(res.stdout)
 msg = data["injectSteps"][0]["systemMessage"]["systemMessage"]
-assert "nustack" in msg and "Rule #0" not in msg or "Inspect real files" in msg
+assert "You have nustack." in msg
 assert "Inspect real files" in msg
 
 # claude & codex -> plain text containing nustack
 for rt in ("claude", "codex"):
-    r = subprocess.run([hook, rt], capture_output=True, text=True, check=True)
+    r = subprocess.run([hook, rt], capture_output=True, text=True, env=base_env, check=True)
     assert "You have nustack." in r.stdout, f"{rt} output missing header"
 
 # off switch
@@ -176,6 +178,14 @@ if "$REPO_ROOT/scripts/install.sh" --home "$SANDBOX_CLOBBER" --target agy >/dev/
   fail "install.sh overwrote existing non-symlink directory"
 else
   pass "install.sh refuses to overwrite non-symlink directory"
+fi
+
+# Dry-run check must not create files or falsely print 'linked:'
+DRY_OUT=$("$REPO_ROOT/scripts/install.sh" --home "$TMP_LOG/dry" --target agy --dry-run)
+if [ -e "$TMP_LOG/dry" ] || printf '%s' "$DRY_OUT" | grep -q '^linked:'; then
+  fail "install.sh --dry-run mutated disk or falsely printed linked:"
+else
+  pass "install.sh --dry-run is side-effect free and honest"
 fi
 
 # Uninstall cleans all symlinks cleanly

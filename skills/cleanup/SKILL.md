@@ -13,22 +13,26 @@ Use caller-specified files/diff; otherwise the current branch diff against PR ba
 
 ## Phase 1: Isolated Comment Audit (Zero App-Code Edits)
 
-Spawn **1 fresh subagent** (inheriting active session model) given only the scope and this strict contract—**it may ONLY delete non-whitelisted comments and emit flags; it MUST NOT edit application code**:
+Spawn **1 fresh writing-capable subagent** (inheriting active session model; `TypeName: "self"` on Antigravity) isolated in its own detached worktree (replicating uncommitted scope edits/deletions) or behind a clean pre-Phase-1 diff boundary so rollback can never clobber the user's uncommitted edits. **It may ONLY delete non-whitelisted comments and emit flags; it MUST NOT edit application code.** Require its report to list: touched files, deletion count, every external-rule kill with its refuting doc/source citation, every `MUST KILL` with exact guilty symbol + 1-line reason, and every `HOLD` with both the named external rule and where to check it.
 
 - **Strict 5-item keep whitelist (everything else is deleted):**
   1. Legal/license headers.
   2. Non-obvious behavior forced by an **external** dependency, platform, vendor, or protocol we cannot reshape.
-  3. `// prettier-ignore` and *style-only/faulty* lint suppressions. (**Correctness or safety suppressions**—`eslint-disable`, `@ts-ignore`, `@ts-expect-error` hiding real type/safety bugs—are flagged **`MUST KILL`** on the guilty symbol.)
+  3. `// prettier-ignore` and *style-only/faulty* lint suppressions. **Look up every lint/type suppression (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`); if the rule catches bugs or protects correctness/safety, delete the suppression and flag the exact guilty symbol `MUST KILL`.**
   4. Public API contract doc comments.
   5. Issue/RFC links for constraints code cannot express.
 - **Our-code surprises = `MUST KILL`, never polished alibis:** Comments explaining surprising behavior or workarounds in *our own code* get deleted and flagged `MUST KILL` (fix via rename, extraction, type, or redesign)—never rewritten into shorter comment excuses.
 - **`IMPORTANT` / `do not remove` / `too risky` = scent, not verdict:** Trace the named symbol and git history before deciding.
-- **The `HOLD` Asymmetry (critical):** Local code history cannot prove or refute rules imposed by external dependencies, platforms, vendors, or protocols. Check external docs or pinned dependency source: confirmed → keep; refuted with an exact cited doc/source page → kill; unreachable or unsettled → mark **`HOLD`** (the sole case where doubt does not kill).
+- **The `HOLD` Asymmetry (critical):** Local code history cannot prove or refute rules imposed by external dependencies, platforms, vendors, or protocols. Check external docs or pinned dependency source: confirmed → keep; refuted with an exact cited doc/source page → kill; unreachable or unsettled → mark **`HOLD`** (the sole case where doubt does not kill). **Any `HOLD` that fails to name both a specific external rule and where to check it is an ambiguous keep and must be deleted.**
 
 ### Parent Audit & Fix (After Phase 1 Returns)
 
-1. **Audit the subagent's diff first:** Reject any application-code edits, scope escapes, exception-protected deletions, or misstated `MUST KILL` reasons. **Reject any kill of an external-rule comment that lacks a cited doc/source refutation and restore it as `HOLD`**, even though ordinary ambiguous kills stay deleted.
-2. **Bounded 1-rerun cap:** If the report has rejections, revert and rerun Phase 1 **once** naming the exact failure. On a second rejection, revert *only* the rejected items, report them open, and continue with all accepted findings.
+1. **Audit the subagent's diff & report first:**
+   - Reject application-code edits, scope escapes, exception-protected deletions, misstated `MUST KILL` reasons, and flags treating kept intentional code as guilty.
+   - Verify keeps are genuinely external/unfixable and **delete any refuted or ambiguous keeps** (including any `HOLD` missing a named external rule + check location). Trace the symbol or run `/research` why-track before accepting thin `IMPORTANT` / `do not remove` kills **or keeps**.
+   - **Audit missed scoped lint/TypeScript suppressions** (correctness/safety suppressions remain actionable `MUST KILL`s).
+   - **Reject any kill of an external-rule comment that lacks a cited doc/source refutation and restore it as `HOLD`**, even though ordinary ambiguous kills stay deleted.
+2. **Bounded 1-rerun cap:** If the report has rejections, discard/revert only Phase 1's diff (never pre-existing uncommitted user work) and rerun Phase 1 **once** naming the exact failure. On a second rejection, revert *only* the rejected items, report them open, and continue with all accepted findings.
 3. **Fix accepted `MUST KILL` flags in scope:** Apply trivial fixes directly (delete dead path, drop unused param, call canonical API). If any fix requires a new shape, run `/architect` once (sketch only) then implement the smallest root-cause fix inside the scope fence—never bolt on symptom guards or widen scope beyond the fence.
 4. **Constraint-comment approval gate:** For comments on *our* code stating `do not remove`, `do not change wording`, or `talk to X before changing`, propose the cheapest in-scope type, runtime check, test, or lint rule and **wait for interactive approval** (or pre-approval in unattended runs). Approved → encode *then* delete. Declined → delete, report the constraint open, and note any out-of-scope follow-up.
 

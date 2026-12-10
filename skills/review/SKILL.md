@@ -10,10 +10,10 @@ Audit code honestly, scaled to risk. Never rubber-stamp bad foundations just bec
 ## Tier Selection (Adaptive)
 
 1. **Light** (contained 1-file low-risk edit, no security/contract/shared-state impact): author self-checks diff + runs real checks. Zero subagents.
-2. **Standard** (normal feature or bugfix PR): spawn **1 fresh independent reviewer** (who did not write the code) running Approach/Library Vetting + Bugs/Security + Maintainability.
-3. **Deep** (auth/security, data integrity, concurrency, schema/migrations, cross-cutting refactors, >300 LOC or high risk, or explicit deep-review request): pre-gather `git diff` + full contents of changed files, and spawn **2 parallel fresh reviewers** in one turn—**Bugs & Security** vs. **Code-Judo & Maintainability**—so severity never bleeds. Add the **Blast-Radius** track whenever shared contracts, pinned dependencies, or multi-package callers are touched.
+2. **Standard** (normal feature or bugfix PR): spawn **1 fresh independent reviewer** (who did not write the code; use a shell-capable non-writing dispatch when checking `gh` or running scripts) covering Approach/Library Vetting + Bugs/Security + Maintainability.
+3. **Deep** (auth/security, data integrity, concurrency, schema/migrations, cross-cutting refactors, >300 LOC or high risk, or explicit deep-review request): pre-gather `git diff` + full contents of changed files, and spawn **2 parallel fresh reviewers** in one turn—**Bugs & Security** vs. **Code-Judo & Maintainability**—so severity never bleeds (use shell-capable non-writing dispatch for Tracks A and C so they can run `gh` and verification scripts). Add the **Blast-Radius** track whenever shared contracts, pinned dependencies, or multi-package callers are touched.
 
-**Closed-gate rule:** When an independent review is required, never count self-review, passing tests, or bot approvals as the independent verdict. If no independent reviewer can run, report `BLOCKED: independent review`.
+**Closed-gate rule:** When independent review is required, never count self-review, passing tests, green CI, or bot approvals as the independent verdict. If **any** required independent reviewer cannot run, keep completed findings, keep merge-ready/shipping closed, report `BLOCKED: independent review`, and list which reviewers ran vs. are missing.
 
 ## Non-Negotiable First Checks (All Tiers)
 
@@ -31,7 +31,7 @@ Audit code honestly, scaled to risk. Never rubber-stamp bad foundations just bec
   4. **Feature-gate leaks:** gated or internal-only functionality leaking through subtle paths.
 - **Intended-breakage filter:** Suppress findings when breaking behavior or removing a safeguard is the PR's explicit, constrained goal—*unless* the author appears blind to full impact, under-weighting risk, or acting unsafely.
 - **Zero unfinished research:** Never write *"issue X unless the backend handles it"* when backend code is in the repo. Trace to ground truth before reporting.
-- **Fresh-eyes ordering:** Complete your independent audit **before** reading PR/bot comments. Afterward, if you found medium-to-high issues (or a PR exists), inspect PR/bot threads (`gh`) to catch anything you missed, evaluate each on merits, and explicitly attribute bot/human-sourced findings.
+- **Fresh-eyes ordering:** Complete your independent audit **before** reading PR/bot comments. Afterward, if a PR exists (mandatory when you found medium-to-high issues), inspect PR/bot threads (`gh`) to catch anything you missed, evaluate each on merits, and explicitly attribute bot/human-sourced findings.
 
 ## Track B: Code-Judo & Maintainability
 
@@ -48,16 +48,16 @@ Do not approve solely because behavior works. Actively hunt for **"code judo"**�
 
 Run before design when a brief asserts something about existing code (*"make X public"*, *"X already handles Y"*), and before merge on risky or shared-surface diffs. Listing grep callers is not the job—find what grep misses: pinned dependency source + local patches, execution/teardown timing (microtasks, unmount), wire JSON, DB columns, cross-language consumers, feature flags, and code 3 hops downstream.
 
-**Collapse to "the one fact it's safe because of" and climb the 5-rung certainty ladder:**
+**Collapse to "the one fact it's safe because of" and climb as far down the 5-rung certainty ladder as is cheap (push to Rung 4 whenever feasible—do not settle for a Rung 1–2 prose writeup when a quick script can test it):**
 1. *You said so* — worthless on its own.
 2. *Cited `file:line` or library source.*
 3. *Walked the failure path step-by-step and proved unreachable.*
-4. *Ran real code* — a small script or test importing the **exact pinned library the app ships** and calling the risky function, failing loud if wrong.
+4. *Ran real code* — a small script or test importing the **exact pinned library the app ships** and calling the risky function, failing loud if wrong, with output pasted.
 5. *Reproduced in the running app.*
 
-Report which rung each safety fact reached, or explicitly mark it **`unproven`**. Separate **Confirmed Risks** (likelihood, impact, `file:line`, proof) from **Cleared** checks (negative searches count; never invent callers).
+Report which rung each safety fact reached with its proof (or explicitly mark it **`unproven`**), separate **Confirmed Risks** (likelihood, impact, `file:line`, proof) from **Cleared** checks (negative searches count; never invent callers), and return the **cheapest pre-merge test or repro script** covering the real risk.
 
 ## Synthesis & Output
 
-- When running parallel tracks, deduplicate findings, weight overlaps higher, resolve disagreements with judgment, and never paste raw subagent dumps. For large fanned-out reviews, keep the summary readable (~200 lines of prose paragraphs) and save deep evidence in per-subsystem files on disk.
+- When running parallel tracks, deduplicate findings, weight overlaps higher, resolve disagreements with judgment, and never paste raw subagent dumps. For large fanned-out reviews, keep the summary readable (~200 lines of prose paragraphs) and save deep evidence in per-subsystem files under `/tmp/<slug>-review/` (never inside the repo).
 - No nested subagents inside reviewers. End with a plain verdict (`PASS`, `PASS WITH NOTES`, `CHANGES NEEDED`, or `BLOCKED`) and prioritized findings (structural/security first, zero low-value nit floods).

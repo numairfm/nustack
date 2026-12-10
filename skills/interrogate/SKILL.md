@@ -16,20 +16,20 @@ Adversaries try to break a change or design. **A finding survives only when an a
 ## 2. Isolated Adversarial Fan-Out
 
 Spawn **2–3 parallel adversaries** (all inheriting the active session's model; full shell/execution access, never read-only agent types) in one turn:
-- Give each adversary its own isolated git worktree (`git worktree add <path> -b <tmp-branch> HEAD` or `/tmp/interrogate-<slug>/adv-<n>/`).
-- **Critical:** `git worktree add` drops uncommitted edits. Explicitly copy all uncommitted/untracked files in scope into each adversary's worktree before spawning.
+- Give each adversary its own detached isolated worktree (`git worktree add --detach /tmp/interrogate-<slug>/adv-<n> HEAD`) so no temporary git branches leak.
+- **Critical:** `git worktree add` drops uncommitted work. Replicate the exact `HEAD` → working-tree delta into each adversary's worktree: modified files, **tracked deletions**, and non-ignored untracked files (`git ls-files --others --exclude-standard`)—never blindly copy ignored files or secrets.
 - Proceed with `N-1` if an adversary drops out, and report the dropout.
 
 Give every adversary the scope, the restated intent, and this exact brief:
 
-> Break this change. Prove each finding with a run against the real code—a failing test, a repro script, or exact command output showing wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repro scripts inside your own worktree. For each finding, report: title, exact command, printed output, and what the stated intent requires. **Leave out anything you did not run**—that excludes style, naming, structure, and speculative risks requiring a future change. **No findings is a valid result.**
+> Break this change. Do not edit the code under test—write only temporary repro scripts inside your own worktree. Prove each finding with a run against the real code—a failing test, a repro script, or exact command output showing wrong behavior. For a design or plan, run a prototype or probe the current tree. For each finding, report: title, exact command, printed output, and what the stated intent requires. **Leave out anything you did not run**—that excludes style, naming, structure, and speculative risks requiring a future change. **No findings is a valid result.**
 
 ## 3. Coordinator Rerun & Union (Not Winner-Take-All)
 
-- **Mandatory rerun:** The coordinator MUST rerun every reported finding's exact command itself (against the real working tree or a clean copy).
+- **Mandatory rerun:** The coordinator MUST rerun every reported finding's exact command itself inside a **clean temporary worktree** matching the user's tree with only the adversary's repro script copied in—never mutate the user's real working tree.
 - **Keep rule:** Keep a finding *only* when the rerun reproduces the failure **and** that failure breaks the stated intent. Drop everything else.
 - **Union:** Adversaries find disjoint failures—keep every verified finding across all adversaries rather than picking one winner. Merge findings that share a single root cause.
-- Clean up temporary adversary worktrees when finished.
+- Explicitly stop and confirm exit of every adversary before removing temporary worktrees.
 
 ## 4. Output
 
