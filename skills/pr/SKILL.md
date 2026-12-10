@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Five explicit mutation-scoped PR and git workflows: prepare/open PR, watch/triage CI & review comments, resolve merge conflicts, tidy commit history with tree-identity proof, and safely merge/restack/clean up worktrees. Use for /pr or any PR, CI, conflict, or branch-landing task.
+description: "Five explicit mutation-scoped PR and git workflows: prepare/open PR, watch/triage CI & review comments, resolve merge conflicts, tidy commit history with tree-identity proof, and safely merge/restack/clean up worktrees. Use for /pr or any PR, CI, conflict, or branch-landing task."
 ---
 
 # PR

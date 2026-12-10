@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Two-phase pre-commit cleanup: isolated comment audit with external-rule HOLD protection and structural MUST KILL flags, followed by diff-scoped AI-slop and prose cleanup with verify-and-revert. Use before committing or when asked to deslop or clean up comments.
+description: "Two-phase pre-commit cleanup: isolated comment audit with external-rule HOLD protection and structural MUST KILL flags, followed by diff-scoped AI-slop and prose cleanup with verify-and-revert. Use before committing or when asked to deslop or clean up comments."
 ---
 
 # Cleanup

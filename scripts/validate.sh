@@ -71,7 +71,11 @@ for path in skills:
     for line in fm.splitlines():
         if ":" in line:
             k, v = line.split(":", 1)
-            kv[k.strip()] = v.strip().strip('"').strip("'")
+            raw_v = v.strip()
+            if raw_v and not ((raw_v.startswith('"') and raw_v.endswith('"')) or (raw_v.startswith("'") and raw_v.endswith("'"))):
+                if ": " in raw_v or raw_v.endswith(":"):
+                    errors.append(f"{dirname}/SKILL.md frontmatter key '{k.strip()}' has unquoted ': ' (fails strict YAML parsers like skills.sh)")
+            kv[k.strip()] = raw_v.strip('"').strip("'")
     if kv.get("name") != dirname:
         errors.append(f"{dirname}/SKILL.md frontmatter name={kv.get('name')!r} != folder {dirname!r}")
     desc = kv.get("description", "")
