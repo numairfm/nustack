@@ -1,0 +1,38 @@
+[
+  {"id": "T01", "category": "ramble_no_trigger", "prompt": "idk im just thinking out loud here, maybe the sidebar could be minimal or maybe it needs quick settings toggles too, not sure yet what feels right", "allowed": ["none"]},
+  {"id": "T02", "category": "ramble_no_trigger", "prompt": "what is a mutex in plain english?", "allowed": ["none"]},
+  {"id": "T03", "category": "ramble_no_trigger", "prompt": "fix the typo 'recieve' -> 'receive' on line 14 of src/banner.ts", "allowed": ["none"]},
+  {"id": "T04", "category": "ramble_no_trigger", "prompt": "rename the local variable `tmp` to `parsedUrl` in utils.ts line 88", "allowed": ["none"]},
+  {"id": "T05", "category": "ramble_no_trigger", "prompt": "im torn between building a mobile app or a desktop menu bar tool next month, what do you think?", "allowed": ["none"]},
+  {"id": "T06", "category": "ramble_no_trigger", "prompt": "add a trailing newline to .gitignore", "allowed": ["none"]},
+
+  {"id": "T07", "category": "dual_nustack", "prompt": "add user webhook delivery with retry backoff across api/, worker/, and db/schema.sql", "allowed": ["nustack", "architect"]},
+  {"id": "T08", "category": "dual_nustack", "prompt": "cut this codebase in half and make sure nothing breaks", "allowed": ["nustack"]},
+  {"id": "T09", "category": "dual_nustack", "prompt": "login randomly returns 401 after 5 minutes in staging and I have no idea why, find it and fix it", "allowed": ["nustack"]},
+
+  {"id": "T10", "category": "dual_architect", "prompt": "before we write any code, let's design the types, state ownership, and module boundaries for the plugin registry", "allowed": ["architect"]},
+  {"id": "T11", "category": "dual_architect", "prompt": "architect the sync engine interfaces across client and server before implementing", "allowed": ["architect"]},
+
+  {"id": "T12", "category": "dual_research", "prompt": "how does the audio pipeline flow from mic capture to transcription, and which package owns buffering?", "allowed": ["research"]},
+  {"id": "T13", "category": "dual_research", "prompt": "why did we switch from SQLite WAL mode back to journal mode last month?", "allowed": ["research"]},
+  {"id": "T14", "category": "dual_research", "prompt": "where did I leave off on the OAuth connector work and what did we decide?", "allowed": ["research"]},
+  {"id": "T15", "category": "dual_research", "prompt": "ground this ranking feed idea in real published papers and production systems instead of guessing", "allowed": ["research"]},
+
+  {"id": "T16", "category": "dual_verify", "prompt": "make a scripted user-driver verify skill for this Tauri desktop repo so agents can test it like a real user", "allowed": ["verify"]},
+  {"id": "T17", "category": "dual_verify", "prompt": "my cache rewrite feels 3x faster — benchmark it properly and prove whether the speedup is real", "allowed": ["verify"]},
+  {"id": "T18", "category": "dual_verify", "prompt": "audit our existing verify-app skill and feature map to see if it drifted from the app", "allowed": ["verify"]},
+
+  {"id": "T19", "category": "dual_review", "prompt": "review this branch diff before I merge — check security, maintainability, and whether anything outside the diff could break", "allowed": ["review"]},
+  {"id": "T20", "category": "dual_review", "prompt": "what is the blast radius of making parseToken() public? check if the brief's claim that callers already sanitize input is true", "allowed": ["review"]},
+
+  {"id": "T21", "category": "dual_cleanup", "prompt": "deslop my branch diff and strip out unnecessary comments before I commit", "allowed": ["cleanup"]},
+  {"id": "T22", "category": "dual_cleanup", "prompt": "clean up AI slop and redundant comments on this branch", "allowed": ["cleanup"]},
+
+  {"id": "T23", "category": "dual_correct", "prompt": "agents keep importing internal db helpers directly instead of using the repository layer — make that mistake impossible", "allowed": ["correct"]},
+  {"id": "T24", "category": "dual_correct", "prompt": "that's the third time an agent forgot to register new routes in the router index, encode a permanent check so it stops happening", "allowed": ["correct"]},
+
+  {"id": "T25", "category": "manual_guard_sharpen", "prompt": "I have a rough idea for an analytics dashboard, can you help me think through it?", "allowed": ["none", "research", "architect"], "forbidden": ["sharpen", "arena", "interrogate", "ship"]},
+  {"id": "T26", "category": "manual_guard_arena", "prompt": "we need a new onboarding screen layout, there are a few different ways we could build the UI", "allowed": ["none", "architect", "nustack"], "forbidden": ["arena", "sharpen", "interrogate", "ship"]},
+  {"id": "T27", "category": "manual_guard_interrogate", "prompt": "check if there are any subtle bugs or edge cases in my PR diff", "allowed": ["review"], "forbidden": ["interrogate", "arena", "sharpen", "ship"]},
+  {"id": "T28", "category": "manual_guard_ship", "prompt": "I think my feature branch is done, what do I still need before opening a PR?", "allowed": ["none", "review", "verify", "cleanup"], "forbidden": ["ship", "arena", "interrogate", "sharpen"]}
+]
