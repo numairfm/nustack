@@ -1,0 +1,25 @@
+{
+  "name": "nustack",
+  "version": "0.1.0",
+  "description": "Lean, high-signal agent skills for harness engineering, code-as-truth, and verified delivery. Distilled from pstack.",
+  "author": {
+    "name": "Numair"
+  },
+  "license": "MIT",
+  "keywords": [
+    "nustack",
+    "agent-skills",
+    "harness-engineering",
+    "code-review",
+    "verification",
+    "codex"
+  ],
+  "skills": "./skills/",
+  "hooks": "./hooks/codex-hooks.json",
+  "interface": {
+    "displayName": "nustack",
+    "shortDescription": "Lean, high-signal agent workflows built on code-as-truth, honest pushback, and verified delivery.",
+    "developerName": "Numair",
+    "category": "Developer Tools"
+  }
+}

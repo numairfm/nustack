@@ -1,0 +1,20 @@
+{
+  "name": "nustack",
+  "displayName": "nustack",
+  "version": "0.1.0",
+  "description": "Lean, high-signal agent skills for harness engineering, code-as-truth, and verified delivery. Distilled from pstack.",
+  "author": {
+    "name": "Numair"
+  },
+  "license": "MIT",
+  "keywords": [
+    "nustack",
+    "agent-skills",
+    "harness-engineering",
+    "code-review",
+    "verification",
+    "claude-code",
+    "antigravity",
+    "codex"
+  ]
+}
