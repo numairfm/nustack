@@ -18,7 +18,7 @@ nustack is a set of 11 Agent Skills for coding agents. It keeps context small, r
 
 ## How it works
 
-A short set of baseline rules tells the agent to read real files and command output before proposing changes. While you are still thinking out loud, the agent answers without editing your repo. Small single-file edits happen directly. When a task grows larger, or after a long brainstorm, the agent writes a short build brief that lists what is in scope and what you ruled out, then uses focused skills for planning, research, review, cleanup, and verification. Every skill runs on your active model with no model override files. When a change is not needed, or an existing library is safer than custom code, the agent says so and puts rules in code, types, linters, and tests rather than extra docs.
+A short set of baseline rules tells the agent to read real files and command output before proposing changes. While you are still thinking out loud, the agent answers without editing your repo. Small single-file edits happen directly. When a task grows larger, or after a long brainstorm, the agent restates what you want in plain words, writes a short build brief listing what is in scope and what you ruled out, and uses focused skills for planning, research, review, cleanup, and verification. Every skill runs on your active model with no model override files, and defers to your repo rules and installed domain skills instead of fighting them. When a change is not needed, or a vetted library is safer than custom code, the agent says so and puts rules in code, types, linters, and tests rather than extra docs.
 
 <br />
 
