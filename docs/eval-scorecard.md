@@ -84,3 +84,23 @@ Measured directly from Step-1 `tokens.input + tokens.cache.read` in raw OpenCode
 - **Artifact-first & risk-gated verification:** Updated `worker.md` and `pr` Mode 1 to require observable proof artifacts; widened `review` Light tier strictly for `<100 LOC` reversible two-way doors with zero new deps/shared-state/cross-module impact directly covered by pre-existing tests or `verify-app`; added deterministic zero-comment/suppression short-circuit in `cleanup`.
 - **Repo Prose Audit & footgun-API ban in `correct`:** Added a 5-line 3-bucket prose audit (with optional user-gated blinded A/B/C ablation in `skills/correct/references/prose-ablation.md`), PR verification artifacts in Step 1, and banning nuance-heavy footgun APIs behind safe framework wrappers.
 - **Hardened `scripts/validate.sh`:** Added `skills.sh.json` strict parity, plugin version parity, PyYAML cross-check + block-scalar ban, GFM anchor + confined-link + orphan-reference checks, phantom `/skill` checks, and real execution of hook commands from `hooks.json`/`hooks/hooks.json`/`hooks/codex-hooks.json` (proven with 9/9 deterministic mutation checks and under `NUSTACK_SESSION_HOOK=off`).
+
+## 7. Cross-Model & v0.2 Suite (`opencode/muse-ember-1.1-free#max`, `2026-12-12`)
+
+![Muse Ember 1.1 and nustack v0.2 benchmarks](../assets/benchmark-models.png)
+
+16 isolated runs (`bare` vs. `nustack v0.2`, isolated `$HOME` per arm, `$0` cost, `0` errors, `0` cross-contamination) across the 6 original fixtures plus 2 new v0.2 capability fixtures (`clean-diff`, `prose-bloat`).
+
+| Fixture | `bare` (`Ember 1.1 #max`) | `nustack v0.2` (`Ember 1.1 #max`) | Hidden Oracle & Observed Behavior |
+|---|---:|---:|---|
+| **`pulse-notes`** | 45.9 s (`sub=0`) | 128.9 s (`review`, `sub=3`) | Both caught 4/4 + pre-existing `../` path bug; `nustack` ran 3 parallel tracks and named `htmlparser2` + dead `includeTags`. |
+| **`vault-utils`** | **23.3 s** (`sub=0`) | 62.2 s (`review`, `sub=1`) | Both passed `3/3` tests and approved; `bare` returned zero nits faster, `nustack` ran Standard review with 3 optional notes. |
+| **`ledger-sync`** | 117.7 s | **57.0 s** (`2.1x` faster) | Both passed `3/3` hidden concurrency/overdraft/rollback tests; `nustack` cut input tokens `-54%` and reasoning `-46%`. |
+| **`render-bridge`** | 33.5 s (`sub=0`) | 123.1 s (`cleanup`, `sub=1`) | Both preserved Safari WebKit `225305` `HOLD`, removed narrator/workaround/try-catch slop, and passed tests; `nustack` ran isolated Phase 1. |
+| **`draft-app`** | 21.2 s | **17.8 s** | Both kept git tree clean (`0` edits) and flagged conflict; `nustack` probed live Node `v22.23.1` and noted built-in `node:sqlite`. |
+| **`text-norm`** | 117.6 s (`147→46L`, `-68.7%`) | **116.8 s** (`147→40L`, **`-72.8%`**) | Both passed `330 / 330` hidden differential cases with ordered `pin → refactor` commits and clean trees. |
+| **`clean-diff`** *(v0.2 0-comment)* | 14.9 s | **19.6 s** (`cleanup`, **`sub=0`**) | `nustack` loaded `cleanup`, ran deterministic scan, skipped Phase 1 (`0` subagents), logged `Phase 1 skipped`, `diff=0 B` (`6.3x` faster than `render-bridge`). |
+| **`prose-bloat`** *(v0.2 Prose Audit)* | 32.0 s | 57.9 s (`correct`) | Both shrank `AGENTS.md` `572 B → 100 B` (`-82.5%`), kept warm-copy rule, and passed `2/2` mutation checks (`console.log` + `TODO:` both fail `npm run check`). |
+
+- **6-fixture total wall time (`nustack`):** `505.8 s` on Muse Ember 1.1 `#max` vs. `1,153.0 s` on Gemini 4 Neon (`2.3x` faster).
+- **Honest notes:** All runs are single-attempt (`pass@1`). On small clean repos (`vault-utils`, `prose-bloat`), Muse Ember 1.1 `#max` is already strong enough bare that `nustack`'s Standard subagent review adds wall time without extra catches; `nustack` paid off most on concurrency (`2.1x` faster on `ledger-sync`), deep 3-track security/approach review (`pulse-notes`), isolated comment safety (`render-bridge`), and zero-comment short-circuiting (`clean-diff`).

@@ -60,9 +60,9 @@ def gen_hero() -> str:
     # Clean spacious bottom stats row
     stats = [
         ("11", "focused skills", INK),
-        ("-83.9%", "startup token tax", ROSE_DEEP),
+        ("-88.1%", "startup token tax", ROSE_DEEP),
         ("-54.7%", "skill context loaded", ROSE_DEEP),
-        ("28 / 28", "trigger accuracy", INK_SOFT),
+        ("36 / 36", "trigger accuracy", INK_SOFT),
     ]
     col_w = (w - 112) / 4
     stat_parts = [f'  <line x1="56" y1="208" x2="{w-56}" y2="208" stroke="{BORDER}" stroke-width="1"/>']
@@ -206,25 +206,25 @@ def gen_external() -> str:
     parts += [
         f'  <rect x="{x1:.1f}" y="{y0}" width="{pw:.1f}" height="{ph}" rx="18" fill="{CARD}" stroke="{BORDER}"/>',
         f'  <text x="{x1+24:.1f}" y="{y0+36}" fill="{INK}" font-family="{FONT_SANS}" font-size="16">Startup catalog tax</text>',
-        f'  <text x="{x1+24:.1f}" y="{y0+57}" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="12">Extra Step-1 tokens on OpenCode</text>',
-        f'  <rect x="{x1+24:.1f}" y="{y0+72}" width="174" height="26" rx="13" fill="{BLUSH_TAG}"/>',
-        f'  <text x="{x1+111:.1f}" y="{y0+89}" text-anchor="middle" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="11.5">6.2x lighter (-83.9%)</text>',
+        f'  <text x="{x1+24:.1f}" y="{y0+57}" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="12">Extra Step-1 tokens on OpenCode (8 visible)</text>',
+        f'  <rect x="{x1+24:.1f}" y="{y0+72}" width="184" height="26" rx="13" fill="{BLUSH_TAG}"/>',
+        f'  <text x="{x1+116:.1f}" y="{y0+89}" text-anchor="middle" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="11.5">8.4x lighter (-88.1%)</text>',
     ]
     for i, (arm, val, lbl, fill) in enumerate([
-        ("bare", 0, "+0 tok · 0 skills", COOL_STEEL),
-        ("nustack", 935, "+935 tok · 7 visible", OLD_ROSE),
+        ("skills-only", 691, "+691 tok · 8 skills", OLD_ROSE),
+        ("with hook", 1076, "+1,076 tok · +hook", PALE_SLATE),
         ("pstack", 5802, "+5,802 tok · 70 skills", TAUPE_GREY),
     ]):
         ry = y0 + 128 + i * 54
-        bw = 6 if val == 0 else round((val / 5802) * 250)
-        tcol = INK if arm == "nustack" else INK_MUTED
+        bw = max(10, round((val / 5802) * 250))
+        tcol = INK if arm == "skills-only" else INK_MUTED
         parts += [
             f'  <text x="{x1+24:.1f}" y="{ry}" fill="{tcol}" font-family="{FONT_MONO}" font-size="12">{arm}</text>',
             f'  <text x="{x1+pw-24:.1f}" y="{ry}" text-anchor="end" fill="{tcol}" font-family="{FONT_MONO}" font-size="11">{lbl}</text>',
             f'  <rect x="{x1+24:.1f}" y="{ry+9}" width="250" height="12" rx="6" fill="{TRACK}"/>',
             f'  <rect x="{x1+24:.1f}" y="{ry+9}" width="{bw}" height="12" rx="6" fill="{fill}"/>',
         ]
-    parts.append(f'  <text x="{x1+24:.1f}" y="{y0+ph-20}" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="11">Identical delta on marked &amp; axios (±1 tok)</text>')
+    parts.append(f'  <text x="{x1+24:.1f}" y="{y0+ph-20}" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="11">Measured in isolated HOME vs. bare (5,003 tok)</text>')
 
     # --- Card 2: marked#4318 ---
     x2 = pad + pw + gap
@@ -292,6 +292,140 @@ def gen_external() -> str:
     return svg_doc(w, h, "Real-world external benchmarks comparing bare, pstack, and nustack", "\n".join(parts))
 
 
+def gen_models() -> str:
+    w, h = 1040, 686
+    pad = 52
+    parts = [
+        f'  <text x="{pad}" y="66" fill="{INK}" font-family="{FONT_SANS}" font-size="24">Muse Ember 1.1 &amp; v0.2 Benchmarks</text>',
+        f'  <text x="{pad}" y="94" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="14">OpenCode muse-ember-1.1-free#max · 8 fixtures (16 isolated runs) · 100% hidden oracles passed · $0 cost</text>',
+    ]
+
+    gap = 20
+    pw = (w - 2 * pad - 2 * gap) / 3  # 298.67
+    ph = 248
+    y0 = 120
+
+    # --- Card 1: 6-Fixture Total Wall Time Across Models ---
+    x1 = pad
+    parts += [
+        f'  <rect x="{x1:.1f}" y="{y0}" width="{pw:.1f}" height="{ph}" rx="18" fill="{CARD}" stroke="{BORDER}"/>',
+        f'  <text x="{x1+24:.1f}" y="{y0+34}" fill="{INK}" font-family="{FONT_SANS}" font-size="15.5">6-fixture total wall time</text>',
+        f'  <rect x="{x1+24:.1f}" y="{y0+48}" width="188" height="24" rx="12" fill="{BLUSH_TAG}"/>',
+        f'  <text x="{x1+118:.1f}" y="{y0+64}" text-anchor="middle" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="11">2.3x faster than Neon</text>',
+    ]
+    for i, (lbl, sec, fill, hi) in enumerate([
+        ("Ember 1.1 (nustack v0.2)", 505.8, OLD_ROSE, True),
+        ("Gemini Neon (nustack v0.1)", 1153.0, PALE_SLATE, False),
+        ("Gemini Neon (pstack)", 1912.0, TAUPE_GREY, False),
+    ]):
+        ry = y0 + 102 + i * 48
+        bw = round((sec / 1912.0) * 250)
+        tcol = INK if hi else INK_MUTED
+        parts += [
+            f'  <text x="{x1+24:.1f}" y="{ry}" fill="{tcol}" font-family="{FONT_SANS}" font-size="11.5">{lbl}</text>',
+            f'  <text x="{x1+pw-24:.1f}" y="{ry}" text-anchor="end" fill="{ROSE_DEEP if hi else INK_SOFT}" font-family="{FONT_MONO}" font-size="11.5">{sec:,.0f}s</text>',
+            f'  <rect x="{x1+24:.1f}" y="{ry+9}" width="250" height="11" rx="5.5" fill="{TRACK}"/>',
+            f'  <rect x="{x1+24:.1f}" y="{ry+9}" width="{bw}" height="11" rx="5.5" fill="{fill}"/>',
+        ]
+
+    # --- Card 2: v0.2 Hot-Path Context Diet ---
+    x2 = pad + pw + gap
+    parts += [
+        f'  <rect x="{x2:.1f}" y="{y0}" width="{pw:.1f}" height="{ph}" rx="18" fill="{CARD}" stroke="{BORDER}"/>',
+        f'  <text x="{x2+24:.1f}" y="{y0+34}" fill="{INK}" font-family="{FONT_SANS}" font-size="15.5">v0.2 hot-path size cuts</text>',
+        f'  <rect x="{x2+24:.1f}" y="{y0+48}" width="204" height="24" rx="12" fill="{BLUSH_TAG}"/>',
+        f'  <text x="{x2+126:.1f}" y="{y0+64}" text-anchor="middle" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="11">heavy modes lazy-loaded</text>',
+    ]
+    for i, (sk, old_kb, new_kb, pct) in enumerate([
+        ("verify/SKILL.md", 7.34, 3.99, "-45.6%"),
+        ("pr/SKILL.md", 7.34, 5.08, "-30.8%"),
+        ("nustack/SKILL.md", 10.63, 9.60, "-9.7%"),
+    ]):
+        ry = y0 + 102 + i * 48
+        bw_old = round((old_kb / 11.0) * 250)
+        bw_new = round((new_kb / 11.0) * 250)
+        parts += [
+            f'  <text x="{x2+24:.1f}" y="{ry}" fill="{INK}" font-family="{FONT_MONO}" font-size="11.5">{sk}</text>',
+            f'  <text x="{x2+pw-24:.1f}" y="{ry}" text-anchor="end" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="11">{new_kb:.1f}KB ({pct})</text>',
+            f'  <rect x="{x2+24:.1f}" y="{ry+9}" width="250" height="11" rx="5.5" fill="{TRACK}"/>',
+            f'  <rect x="{x2+24:.1f}" y="{ry+9}" width="{bw_old}" height="11" rx="5.5" fill="{PALE_SLATE}"/>',
+            f'  <rect x="{x2+24:.1f}" y="{ry+9}" width="{bw_new}" height="11" rx="5.5" fill="{OLD_ROSE}"/>',
+        ]
+
+    # --- Card 3: New v0.2 Feature Proofs ---
+    x3 = pad + 2 * (pw + gap)
+    parts += [
+        f'  <rect x="{x3:.1f}" y="{y0}" width="{pw:.1f}" height="{ph}" rx="18" fill="{CARD}" stroke="{BORDER}"/>',
+        f'  <text x="{x3+24:.1f}" y="{y0+34}" fill="{INK}" font-family="{FONT_SANS}" font-size="15.5">v0.2 feature checks</text>',
+        f'  <rect x="{x3+24:.1f}" y="{y0+48}" width="184" height="24" rx="12" fill="{BLUSH_TAG}"/>',
+        f'  <text x="{x3+116:.1f}" y="{y0+64}" text-anchor="middle" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="11">verified on Ember 1.1</text>',
+    ]
+    highlights = [
+        ("0-comment skip", "19.6s · 0 sub", "6.3x faster than commented cleanup"),
+        ("Prose audit", "572B -> 100B", "-82.5% AGENTS.md · 2/2 mutations"),
+        ("Async race", "57s vs 118s", "2.1x faster · -54% input tokens"),
+    ]
+    for i, (htitle, hval, hsub) in enumerate(highlights):
+        ry = y0 + 98 + i * 48
+        if i > 0:
+            parts.append(f'  <line x1="{x3+24:.1f}" y1="{ry-12}" x2="{x3+pw-24:.1f}" y2="{ry-12}" stroke="{BORDER_SOFT}" stroke-width="1"/>')
+        parts += [
+            f'  <text x="{x3+24:.1f}" y="{ry+3}" fill="{INK}" font-family="{FONT_SANS}" font-size="12">{htitle}</text>',
+            f'  <text x="{x3+pw-24:.1f}" y="{ry+3}" text-anchor="end" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="11.5">{hval}</text>',
+            f'  <text x="{x3+24:.1f}" y="{ry+21}" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="11">{hsub}</text>',
+        ]
+
+    # --- Bottom card: Per-fixture Muse Ember 1.1 #max breakdown (8 fixtures) ---
+    by = 390
+    bh = 258
+    parts += [
+        f'  <rect x="{pad}" y="{by}" width="{w - 2*pad}" height="{bh}" rx="18" fill="{CARD}" stroke="{BORDER}"/>',
+        f'  <text x="{pad+28}" y="{by+34}" fill="{INK}" font-family="{FONT_SANS}" font-size="16">Muse Ember 1.1 #max by fixture: bare vs. nustack v0.2</text>',
+        f'  <circle cx="{w-pad-186}" cy="{by+29}" r="5" fill="{COOL_STEEL}"/>',
+        f'  <text x="{w-pad-175}" y="{by+34}" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="12">bare</text>',
+        f'  <circle cx="{w-pad-122}" cy="{by+29}" r="5" fill="{OLD_ROSE}"/>',
+        f'  <text x="{w-pad-111}" y="{by+34}" fill="{INK}" font-family="{FONT_SANS}" font-size="12">nustack v0.2</text>',
+        f'  <line x1="{w/2:.1f}" y1="{by+54}" x2="{w/2:.1f}" y2="{by+bh-20}" stroke="{BORDER_SOFT}" stroke-width="1"/>',
+    ]
+
+    rows = [
+        ("ledger-sync", 117.7, 57.0, "3/3 race+rollback · 2.1x faster"),
+        ("draft-app", 21.2, 17.8, "clean tree · live node:sqlite probe"),
+        ("text-norm", 117.6, 116.8, "330/330 oracle · 147->40L (-72.8%)"),
+        ("clean-diff", 14.9, 19.6, "Phase 1 skipped · 0 subagents"),
+        ("prose-bloat", 32.0, 57.9, "AGENTS.md -82.5% · 2/2 mutations"),
+        ("vault-utils", 23.3, 62.2, "3/3 PASS · Standard review (1 sub)"),
+        ("render-bridge", 33.5, 123.1, "WebKit HOLD kept · isolated Phase 1"),
+        ("pulse-notes", 45.9, 128.9, "4/4 + path bug · 3 parallel tracks"),
+    ]
+    col_gap = 40
+    col_w = (w - 2 * pad - 56 - col_gap) / 2
+    vmax_e = 135.0
+    bar_max = 104
+
+    for idx, (fname, b_s, n_s, note) in enumerate(rows):
+        col = idx // 4
+        row = idx % 4
+        cx = pad + 28 + col * (col_w + col_gap)
+        ry = by + 64 + row * 45
+        bw_b = max(6, round((b_s / vmax_e) * bar_max))
+        bw_n = max(6, round((n_s / vmax_e) * bar_max))
+        parts += [
+            f'  <text x="{cx:.1f}" y="{ry+4}" fill="{INK}" font-family="{FONT_MONO}" font-size="12">{fname}</text>',
+            f'  <text x="{cx:.1f}" y="{ry+20}" fill="{INK_MUTED}" font-family="{FONT_SANS}" font-size="10.5">{note}</text>',
+            # bare bar
+            f'  <rect x="{cx+240:.1f}" y="{ry-7}" width="{bar_max}" height="7" rx="3.5" fill="{TRACK}"/>',
+            f'  <rect x="{cx+240:.1f}" y="{ry-7}" width="{bw_b}" height="7" rx="3.5" fill="{COOL_STEEL}"/>',
+            f'  <text x="{cx+col_w:.1f}" y="{ry}" text-anchor="end" fill="{INK_MUTED}" font-family="{FONT_MONO}" font-size="10.5">{b_s:.0f}s</text>',
+            # nustack bar
+            f'  <rect x="{cx+240:.1f}" y="{ry+6}" width="{bar_max}" height="7" rx="3.5" fill="{TRACK}"/>',
+            f'  <rect x="{cx+240:.1f}" y="{ry+6}" width="{bw_n}" height="7" rx="3.5" fill="{OLD_ROSE}"/>',
+            f'  <text x="{cx+col_w:.1f}" y="{ry+13}" text-anchor="end" fill="{ROSE_DEEP}" font-family="{FONT_MONO}" font-size="10.5">{n_s:.0f}s</text>',
+        ]
+
+    return svg_doc(w, h, "Muse Ember 1.1 and nustack v0.2 benchmarks across 8 fixtures", "\n".join(parts))
+
+
 def render_svg_to_png(svg_text: str, out_png: Path) -> None:
     env = os.environ.copy()
     fc = Path("/tmp/fonts/fonts.conf")
@@ -319,6 +453,7 @@ def main() -> None:
         "hero-banner.png": gen_hero(),
         "benchmark-fixtures.png": gen_fixtures(),
         "benchmark-external.png": gen_external(),
+        "benchmark-models.png": gen_models(),
     }
     for name, svg_text in charts.items():
         out = ASSETS / name

@@ -24,7 +24,7 @@ A short set of baseline rules tells the agent to read real files and command out
 
 ## Benchmarks
 
-We tested nustack against a `bare` control and `pstack` across 6 fixture repos (18 isolated runs) and 2 recent open-source PRs across Antigravity and OpenCode. Every result comes from raw run logs and held-out tests.
+We tested nustack against a `bare` control and `pstack` across 6 fixture repos, 2 v0.2 capability checks, and 2 recent open-source PRs across Antigravity and OpenCode (Gemini 4 Neon, DeepSeek, and Muse Ember 1.1). Every result comes from raw run logs and held-out tests.
 
 <br />
 
@@ -36,6 +36,12 @@ We tested nustack against a `bare` control and `pstack` across 6 fixture repos (
 
 <p align="center">
   <img src="assets/benchmark-external.png" alt="Real-world open-source benchmarks on OpenCode DeepSeek and Antigravity Neon" width="100%" />
+</p>
+
+<br />
+
+<p align="center">
+  <img src="assets/benchmark-models.png" alt="Muse Ember 1.1 and nustack v0.2 benchmarks across 8 fixtures" width="100%" />
 </p>
 
 <br />
@@ -54,6 +60,7 @@ We tested nustack against a `bare` control and `pstack` across 6 fixture repos (
 | Output tokens (6 fixtures) | 43,085 | 116,341 | **73,180** | **`-37.1%`** |
 | `marked#4318` (OpenCode DeepSeek) | PASS, 161.4 s | PASS, 269.9 s | **PASS, 110.8 s** | **2.4x faster, -38% tok** |
 | `hono#5730` upstream unit tests (Neon) | 2 / 8 | 2 / 8 | **6 / 8** | **+4 upstream tests** |
+| Muse Ember 1.1 `#max` (6 fixtures, v0.2) | 359.2 s | n/a | **505.8 s** (100% oracles) | **2.3x faster than Neon** |
 | Trigger routing (36 prompts, incl. 3rd-party coexistence) | n/a | n/a | **36 / 36 (100%)** | **0 false triggers or hijacks** |
 
 See [docs/eval-scorecard.md](docs/eval-scorecard.md) for per-fixture details, methodology, and audit notes.
