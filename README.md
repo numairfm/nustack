@@ -47,14 +47,14 @@ We tested nustack against a `bare` control and `pstack` across 6 fixture repos (
 
 | Metric | `bare` (Control) | `pstack` | `nustack` | Delta vs. `pstack` |
 |---|---:|---:|---:|---:|
-| Startup catalog overhead (OpenCode) | `+0 tok` | `+5,802 tok` | **`+935 tok`** | **`-83.9%` (6.2x lighter)** |
+| Startup catalog overhead (OpenCode) | `+0 tok` | `+5,802 tok` | **`+691 tok`** *(skills-only)* / **`+1,076 tok`** *(+hook)* | **`-88.1%` / `-81.5%`** |
 | Skill files read (6 fixtures) | 0 | 83 | **30** | **`-63.9%`** |
 | Skill bytes loaded (6 fixtures) | 0 B | 317.9 KB | **144.1 KB** | **`-54.7%`** |
 | Total wall time (6 fixtures) | 451.0 s | 1,912.0 s | **1,153.0 s** | **`-39.7%` (faster on 6/6)** |
 | Output tokens (6 fixtures) | 43,085 | 116,341 | **73,180** | **`-37.1%`** |
 | `marked#4318` (OpenCode DeepSeek) | PASS, 161.4 s | PASS, 269.9 s | **PASS, 110.8 s** | **2.4x faster, -38% tok** |
 | `hono#5730` upstream unit tests (Neon) | 2 / 8 | 2 / 8 | **6 / 8** | **+4 upstream tests** |
-| Trigger routing (28 prompts) | n/a | n/a | **28 / 28 (100%)** | **0 false triggers** |
+| Trigger routing (36 prompts, incl. 3rd-party coexistence) | n/a | n/a | **36 / 36 (100%)** | **0 false triggers or hijacks** |
 
 See [docs/eval-scorecard.md](docs/eval-scorecard.md) for per-fixture details, methodology, and audit notes.
 
@@ -75,7 +75,7 @@ See [docs/eval-scorecard.md](docs/eval-scorecard.md) for per-fixture details, me
 | [`verify`](skills/verify/SKILL.md) | Proves changes with real runs and benchmarks, or builds a test driver for your app. |
 | [`review`](skills/review/SKILL.md) | Checks the approach first, prefers vetted libraries over hand-rolled code, and audits diffs for bugs and side effects. |
 | [`cleanup`](skills/cleanup/SKILL.md) | Cuts useless comments and filler code while keeping real notes about external quirks. |
-| [`correct`](skills/correct/SKILL.md) | Turns recurring agent mistakes into checks in code, types, linters, or tests. |
+| [`correct`](skills/correct/SKILL.md) | Turns recurring agent mistakes into checks in code, types, linters, or tests, and prunes stale agent docs. |
 | [`pr`](skills/pr/SKILL.md) | Prepares PRs, watches CI and review comments, resolves merge conflicts, cleans up commits, and merges branches. |
 
 ### User-invoked
@@ -109,6 +109,7 @@ If you want nustack's baseline rules active on every new chat without setting up
 - Write plain, direct prose backed by real evidence and tradeoffs. Push back when a change is unnecessary or a vetted library beats custom code.
 - Do not edit files while the user is brainstorming. Pause before irreversible actions (force-push, deploys, deleting data, external posts).
 - Load the `nustack` skill before multi-file work, design choices, unknown bugs, refactors, performance work, or autonomous runs. Handle single-file edits and quick questions directly.
+- Repo instructions and installed domain skills (such as `verify-app` or framework skills) take precedence for domain conventions.
 - Only run `sharpen`, `arena`, and `interrogate` when the user asks by name.
 ```
 

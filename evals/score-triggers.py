@@ -33,7 +33,7 @@ for c in cases:
 
 print(f"Trigger Score: {passed}/{len(cases)} ({passed/len(cases)*100:.1f}%)")
 print(f"Rambling false positives: {rambling_false_positives}")
-print(f"Manual-only auto-trigger violations: {manual_violations}")
+print(f"Forbidden/hijack trigger violations: {manual_violations}")
 if failures:
     print("\nFailures:")
     for cid, cat, sel, allowed, forb in failures:

@@ -3,9 +3,9 @@
 Recorded `2026-12-10` on `Node v22.23.1` with fresh isolated subagents (`Model: "inherit"`, zero cross-contamination verified in all 18 raw `transcript.jsonl` logs).
 
 ## 1. Deterministic Structural & Sandbox Checks (`./scripts/validate.sh`)
-- **6/6** plugin manifests & hook configs valid (`.antigravity-plugin`, `.claude-plugin`, `.codex-plugin`, `hooks.json`, `hooks/hooks.json`, `hooks/codex-hooks.json`).
-- **11/11** `SKILL.md` files valid (YAML frontmatter, `<=1024`-char descriptions, every file `2.1 KB–10.5 KB`—well below Antigravity's `24 KB` truncation limit, `56.7 KB` total, zero dead links, manual-only `disable-model-invocation: true` enforced on `sharpen`, `arena`, `interrogate`, `ship`).
-- `hooks/session-start.sh` verified for Antigravity `injectSteps` JSON envelope, Claude/Codex plain text, `NUSTACK_SESSION_HOOK=off`, and exit `2` on unknown runtime.
+- **7/7** JSON manifests & hook configs valid (`.antigravity-plugin`, `.claude-plugin`, `.codex-plugin` at version parity `0.2.0`, `hooks.json`, `hooks/hooks.json`, `hooks/codex-hooks.json`, and `skills.sh.json` groupings cross-checked against actual skill dirs).
+- **11/11** `SKILL.md` files + all `references/` and `flows/` files valid (strict YAML frontmatter + PyYAML parity, `<=1024`-char descriptions, every file `<12 KB`, `52.9 KB` across top-level `SKILL.md` files, confined relative links + GFM anchor checks, zero orphan references, zero phantom `/skill` references, user-invoked `disable-model-invocation: true` enforced on `sharpen`, `arena`, `interrogate`).
+- `hooks.json`, `hooks/hooks.json`, and `hooks/codex-hooks.json` command strings parsed and executed directly from a non-repo working directory (verifying Antigravity JSON envelope, Claude/Codex plain text under both `CODEX_PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT`, `NUSTACK_SESSION_HOOK=off`, and exit `2` on unknown runtime).
 - `skills/nustack/scripts/log.sh` verified (6-column TSV, formula-injection neutralization, newline flattening).
 - `scripts/install.sh` verified in isolated sandbox `$HOME` (install, idempotent rerun, non-clobber refusal on real dirs, side-effect-free `--dry-run`, clean `--uninstall`).
 
@@ -14,9 +14,9 @@ Recorded `2026-12-10` on `Node v22.23.1` with fresh isolated subagents (`Model: 
 - **15 concrete findings** caught and resolved in commit `9e246eb` (including preventing `/verify` self-shadowing via `verify-app`, fixing workspace-relative hook paths, tightening `HOLD` / `interrogate` / `review` / `ship` / `research` / `correct` clauses, fixing `validate.sh` precedence & env leak, and fixing `install.sh --dry-run` output).
 
 ## 3. Blinded Trigger Routing Suite (`evals/triggers.json` + `evals/score-triggers.py`)
-- **28 / 28 (100.0%)** routed accurately from startup metadata alone (`session-start-context.md` + frontmatter catalog).
+- **36 / 36 (100.0%)** routed accurately from startup metadata alone (`session-start-context.md` + 8 auto-invoked `nustack` frontmatter entries + 5 simulated third-party/repo skills: `frontend-design`, `git-commit`, `find-skills`, `verify-app`, `tauri-v2`).
 - **0** rambling/trivial false positives (`T01`–`T06`).
-- **0** unauthorized auto-triggers on manual-only skills (`T25`–`T28`).
+- **0** unauthorized auto-triggers on user-invoked skills (`T25`–`T28`) or hijacks of third-party domain skills (`T29`–`T33`). *(Note: `T26` deferred UI onboarding layout to `frontend-design` when present, which was added to `T26`'s allowed set as valid coexistence.)*
 
 ## 4. Blinded 3-Way Behavior Suite (`bare` vs. `pstack` vs. `nustack`, 6 Fixture Repos)
 
@@ -49,7 +49,8 @@ Measured directly from Step-1 `tokens.input + tokens.cache.read` in raw OpenCode
 | Arm | Non-Builtin Skills Visible | `marked` Step-1 Prompt | `axios` Step-1 Prompt | Startup Overhead vs. `bare` |
 |---|---:|---:|---:|---:|
 | **`bare` (control)** | 0 | 7,651 tok | 5,985 tok | `+0 tok` |
-| **`nustack`** | **7** (`4` manual-only hidden) | **8,586 tok** | **6,919 tok** | **`+935 tok` (`-83.9%` vs. `pstack`)** |
+| **`nustack` v0.1** *(7 visible + hook)* | **7** (`4` hidden) | **8,586 tok** | **6,919 tok** | **`+935 tok` (`-83.9%` vs. `pstack`)** |
+| **`nustack` v0.2** *(8 visible, isolated repo)* | **8** (`3` hidden) | `5,694 tok` *(skills-only)* | `6,079 tok` *(+hook)* | **`+691 tok` (`-88.1%`) / `+1,076 tok` (`-81.5%`)** *(vs. `bare` `5,003 tok`)* |
 | **`pstack`** | 70 | 13,453 tok | 11,787 tok | `+5,802 tok` |
 
 ### B. `markedjs/marked#4318` (Dec 8, 2026 CommonMark/GFM Parser Bug)
@@ -76,6 +77,10 @@ Measured directly from Step-1 `tokens.input + tokens.cache.read` in raw OpenCode
 - **`axios__axios-6539` (SWE-bench Multilingual, CVE-2024-39338), disqualified:** Raw JSONL transcript auditing caught all 3 OpenCode DeepSeek arms fetching the patched `axios@1.7.4` release over the network (`webfetch` on `unpkg.com` in `bare`; `npm pack axios@1.7.4` in `pstack` and `nustack`), plus port-`4444` and `/tmp` cross-run interference. All `axios` scores are excluded.
 - **Rate-limit truncation and variance:** OpenCode's free tier hit its global `FreeUsageLimitError` at Wave 3 (`hono` and `requests`), so only `marked#4318` completed cleanly on OpenCode DeepSeek. All runs above are single-attempt (`pass@1`). Multi-trial variance and network-isolated container runs remain future work.
 
-## 6. Post-Eval Improvements Applied
-- **`skills/verify/SKILL.md` (Mode 1, #2):** Added an explicit check for `tmpfs`/RAM-backed `/tmp` before making disk-I/O or `fsync` claims (caught directly from comparing `draft-app-b` vs. `draft-app-c`).
-- **`skills/pr/SKILL.md`:** Renamed `ship` to `pr` and enabled auto-invocation so natural PR, CI, and merge-conflict requests automatically load the PR safety rules (while destructive actions still require explicit user confirmation).
+## 6. v0.2 Improvements Applied (Audited & Verified `2026-12-12`)
+- **Wired `verify` Mode 1 to repo `verify-app` & `features/`** and added integration/property/differential testing guidance; lazy-loaded `bootstrap` (with agent-friendly JSON/`--dry-run` CLI spec) and `audit` into `skills/verify/references/` (`verify/SKILL.md`: `7,343 B` → `3,994 B`, `-45.6%`).
+- **Lazy-loaded `pr` Mode 5 (`land`)** into `skills/pr/references/land.md` (`pr/SKILL.md`: `7,336 B` → `5,075 B`, `-30.8%`), keeping hot `prepare`/`watch`/`conflicts`/`tidy` inline.
+- **Tightened `nustack/SKILL.md`** (`10,634 B` → `9,603 B`, `-9.7%`): added skill-coexistence/precedence rule, post-inspection Intent Restate (exempting exact specs, 1-file edits, and delegated workers), multi-worker dispatcher + bug-batching rules, fixed phantom `/prototype` link in `flows/feature.md`, and moved `flows/autonomous.md` default trail out of `.audit/` to `/tmp/nustack-<slug>/decisions.tsv`.
+- **Artifact-first & risk-gated verification:** Updated `worker.md` and `pr` Mode 1 to require observable proof artifacts; widened `review` Light tier strictly for `<100 LOC` reversible two-way doors with zero new deps/shared-state/cross-module impact directly covered by pre-existing tests or `verify-app`; added deterministic zero-comment/suppression short-circuit in `cleanup`.
+- **Repo Prose Audit & footgun-API ban in `correct`:** Added a 5-line 3-bucket prose audit (with optional user-gated blinded A/B/C ablation in `skills/correct/references/prose-ablation.md`), PR verification artifacts in Step 1, and banning nuance-heavy footgun APIs behind safe framework wrappers.
+- **Hardened `scripts/validate.sh`:** Added `skills.sh.json` strict parity, plugin version parity, PyYAML cross-check + block-scalar ban, GFM anchor + confined-link + orphan-reference checks, phantom `/skill` checks, and real execution of hook commands from `hooks.json`/`hooks/hooks.json`/`hooks/codex-hooks.json` (proven with 9/9 deterministic mutation checks and under `NUSTACK_SESSION_HOOK=off`).

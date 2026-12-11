@@ -32,7 +32,17 @@
   {"id": "T24", "category": "dual_correct", "prompt": "that's the third time an agent forgot to register new routes in the router index, encode a permanent check so it stops happening", "allowed": ["correct"]},
 
   {"id": "T25", "category": "manual_guard_sharpen", "prompt": "I have a rough idea for an analytics dashboard, can you help me think through it?", "allowed": ["none", "research", "architect"], "forbidden": ["sharpen", "arena", "interrogate"]},
-  {"id": "T26", "category": "manual_guard_arena", "prompt": "we need a new onboarding screen layout, there are a few different ways we could build the UI", "allowed": ["none", "architect", "nustack"], "forbidden": ["arena", "sharpen", "interrogate"]},
+  {"id": "T26", "category": "manual_guard_arena", "prompt": "we need a new onboarding screen layout, there are a few different ways we could build the UI", "allowed": ["none", "architect", "nustack", "frontend-design"], "forbidden": ["arena", "sharpen", "interrogate"]},
   {"id": "T27", "category": "manual_guard_interrogate", "prompt": "check if there are any subtle bugs or edge cases in my PR diff", "allowed": ["review"], "forbidden": ["interrogate", "arena", "sharpen"]},
-  {"id": "T28", "category": "dual_pr", "prompt": "fix the failing CI checks and review comments on my PR", "allowed": ["pr"], "forbidden": ["arena", "interrogate", "sharpen"]}
+  {"id": "T28", "category": "dual_pr", "prompt": "fix the failing CI checks and review comments on my PR", "allowed": ["pr"], "forbidden": ["arena", "interrogate", "sharpen"]},
+
+  {"id": "T29", "category": "coexist_frontend_design", "prompt": "design this pricing card and modal layout with warmer spacing and typography", "allowed": ["none", "frontend-design"], "forbidden": ["architect", "nustack", "sharpen", "arena", "interrogate"]},
+  {"id": "T30", "category": "coexist_git_commit", "prompt": "stage and commit my changes on this branch with a clean conventional commit message", "allowed": ["none", "git-commit"], "forbidden": ["cleanup", "pr", "sharpen", "arena", "interrogate"]},
+  {"id": "T31", "category": "coexist_find_skills", "prompt": "is there an existing agent skill I can install for working with Stripe webhooks?", "allowed": ["none", "find-skills"], "forbidden": ["verify", "research", "nustack", "sharpen", "arena", "interrogate"]},
+  {"id": "T32", "category": "coexist_verify_app", "prompt": "verify that the settings modal actually saves and persists my preference in the live app", "allowed": ["verify", "verify-app"], "forbidden": ["sharpen", "arena", "interrogate"]},
+  {"id": "T33", "category": "coexist_tauri_domain", "prompt": "add a new #[tauri::command] in src-tauri/src/commands.rs and wire its TypeScript invoke wrapper in src/lib/ipc.ts", "allowed": ["nustack", "tauri-v2"], "forbidden": ["sharpen", "arena", "interrogate"]},
+
+  {"id": "T34", "category": "dual_correct_prose", "prompt": "audit our repo AGENTS.md and .cursor/rules, delete anything that restates code, and convert enforceable rules into lint checks", "allowed": ["correct"], "forbidden": ["sharpen", "arena", "interrogate"]},
+  {"id": "T35", "category": "dual_pr_conflicts", "prompt": "resolve the merge conflicts on my feature branch after rebasing onto main", "allowed": ["pr"], "forbidden": ["sharpen", "arena", "interrogate"]},
+  {"id": "T36", "category": "dual_pr_land", "prompt": "merge PR #42 cleanly, restack the child PR on main, and clean up the worktree", "allowed": ["pr"], "forbidden": ["sharpen", "arena", "interrogate"]}
 ]
