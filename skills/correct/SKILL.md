@@ -1,6 +1,6 @@
 ---
 name: correct
-description: Find mistakes agents keep repeating in a repo and make each one structurally impossible (Architecture -> Types -> Lint naming the fix -> Behavior Test -> Docs last), proving each new check fails on a real past mistake. Also mines durable skill lessons when requested. Use for /correct or after repeating a correction.
+description: Find mistakes agents keep repeating in a repo and make each one structurally impossible (Architecture -> Types -> Lint naming the fix -> Behavior Test -> Docs last), proving each new check fails on a real past mistake. Also audits and prunes stale repo agent prose (AGENTS.md, rules, docs) or mines durable skill lessons when requested. Use for /correct, after repeating a correction, or when pruning stale agent docs.
 ---
 
 # Correct
@@ -11,12 +11,12 @@ Assume every future contributor is an agent that sees only the files it opened, 
 
 ## 1. Find Mistake Classes (2-Occurrence Bar)
 
-Inspect recent commits, reverts, review comments, workaround comments, and agent instruction files. Group mistakes into classes. **A class counts once it has happened twice.**
+Inspect recent commits, reverts, PR verification artifacts, review comments, workaround comments, and agent instruction files. Group mistakes into classes. **A class counts once it has happened twice.**
 
 ## 2. Fix at the Highest Deterministic Level
 
 Work strictly top-down (the Inverse Correction Pyramid):
-1. **Eliminate it with architecture.** Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails. Replace hand-synced lists with one source of truth. Delete old patterns and dead code an agent would copy.
+1. **Eliminate it with architecture.** Give each piece of state one owner and each task one supported way. Hide internals so the wrong import fails. Ban nuance-heavy footgun APIs in product code and expose them only through safe framework wrappers. Replace hand-synced lists with one source of truth. Delete old patterns and dead code an agent would copy.
 2. **Enforce it with types, then a lint or CI check.** If bad code still compiles, add a lint or static check whose **error message names the exact file, type, or function to use instead**. If the bad pattern is already widespread, **ratchet** the check so it fails only on *new* additions.
 3. **Test the behavior.** Add a behavioral test, and fix or delete any test that stays green when behavior breaks or fails when only internals change.
 4. **Write docs or agent rules last, strictly for judgment calls.** Nothing fails when an agent skips prose.
@@ -35,5 +35,11 @@ When asked to reflect on a chat to improve workflow skills:
 - Apply the **6-month durability filter**: keep a lesson only if it will still hold in 6 months, changes future agent behavior, and is not already covered. Drop SHAs, counts, and one-offs.
 - Route anything enforceable by code/lint/test to Steps 1–3 above; tune a skill's `description` if the real failure was missed triggering.
 - Present `Accepted`, `Rejected (reason)`, and `Backlog`—including the exact target skill file destination—for approval before editing skills; never mutate installed plugin cache directories directly, and never push or open a PR automatically.
+
+## 5. Repo Prose Audit (Proactive Pruning)
+
+When auditing unstructured agent-facing repo text (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, project skills, architecture/spec docs):
+- Inventory every doc/rule file with its byte size and classify each claim into: **(1) Restates code/types** → delete, **(2) Mechanically enforceable** → convert into a lint/type/test via Steps 2–3 then delete the prose, or **(3) Irreducible judgment** → keep only if concise and non-obvious.
+- For high-stakes or contested root prose where empirical proof is worth the run cost, obtain explicit user approval and follow [references/prose-ablation.md](references/prose-ablation.md).
 
 **Reply:** each mistake class with its evidence, the enforcement tier chosen, why a higher tier could not work, and the proof that each check catches the past mistake.

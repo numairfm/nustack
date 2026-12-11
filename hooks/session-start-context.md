@@ -9,5 +9,5 @@ Baseline rules:
 - Read the `nustack` skill's `SKILL.md` in full (from its installed skill-catalog path, not the current workspace) before multi-file work, design/architecture choices, unknown bugs, refactors, performance work, or autonomous goals.
 - For contained single-file edits or direct questions, work directly and prove the result on the real artifact.
 - Auto-invoked skills may load on clear cues (`architect`, `research`, `verify`, `review`, `cleanup`, `correct`, `pr`). User-invoked skills (`sharpen`, `arena`, `interrogate`) run only when the user explicitly asks.
-- User and repo instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, direct requests) take precedence.
+- User and repo instructions (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, direct requests) and installed repo/domain skills (such as `verify-app` or framework skills) take precedence for domain conventions; compose with them instead of overriding them.
 </EXTREMELY_IMPORTANT>

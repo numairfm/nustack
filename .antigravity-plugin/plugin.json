@@ -1,7 +1,7 @@
 {
   "name": "nustack",
-  "version": "0.1.0",
-  "description": "Lean, high-signal agent skills for harness engineering, code-as-truth, and verified delivery. Distilled from pstack.",
+  "version": "0.2.0",
+  "description": "Lightweight set of 11 Agent Skills built on code-as-truth, honest pushback, and verified delivery. Derived from pstack.",
   "author": "Numair",
   "license": "MIT"
 }

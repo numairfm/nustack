@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: "Two-phase pre-commit cleanup: isolated comment audit with external-rule HOLD protection and structural MUST KILL flags, followed by diff-scoped AI-slop and prose cleanup with verify-and-revert. Use before committing or when asked to deslop or clean up comments."
+description: "Two-phase diff cleanup: isolated comment audit with external-rule HOLD protection and structural MUST KILL flags, followed by diff-scoped AI-slop and prose cleanup with verify-and-revert. Use when asked to deslop, audit comments, or clean a branch diff before merging."
 ---
 
 # Cleanup
@@ -13,7 +13,9 @@ Use caller-specified files/diff; otherwise the current branch diff against PR ba
 
 ## Phase 1: Isolated Comment Audit (Zero App-Code Edits)
 
-Spawn **1 fresh writing-capable subagent** (inheriting active session model; `TypeName: "self"` on Antigravity) isolated in its own detached worktree (replicating uncommitted scope edits/deletions) or behind a clean pre-Phase-1 diff boundary so rollback can never clobber the user's uncommitted edits. **It may ONLY delete non-whitelisted comments and emit flags; it MUST NOT edit application code.** Require its report to list: touched files, deletion count, every external-rule kill with its refuting doc/source citation, every `MUST KILL` with exact guilty symbol + 1-line reason, and every `HOLD` with both the named external rule and where to check it.
+**Deterministic zero-comment short-circuit:** Before spawning Phase 1, run a deterministic scan: for caller-specified files, scan those **full files**; for branch diffs, scan (a) deleted diff lines, (b) touched hunks, their enclosing functions/blocks, leading comments/docstrings/attributes attached to enclosing declarations, and any multi-line comment/docstring spanning a hunk, and (c) file-top or mid-file suppression directives in touched files. Skip spawning the Phase 1 subagent **only** when that scan confirms **zero** comments, docstrings, or lint/type suppressions (`eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `#[allow]`, `@SuppressWarnings`, `# noqa`, `// nolint`, `# mypy:`) across every applicable scope—and explicitly log `Phase 1 skipped (0 comments/suppressions in scope)` in the final report.
+
+Otherwise, spawn **1 fresh writing-capable subagent** (inheriting active session model; `TypeName: "self"` on Antigravity) isolated in its own detached worktree (replicating uncommitted scope edits/deletions) or behind a clean pre-Phase-1 diff boundary so rollback can never clobber the user's uncommitted edits. **It may ONLY delete non-whitelisted comments and emit flags; it MUST NOT edit application code.** Require its report to list: touched files, deletion count, every external-rule kill with its refuting doc/source citation, every `MUST KILL` with exact guilty symbol + 1-line reason, and every `HOLD` with both the named external rule and where to check it.
 
 - **Strict 5-item keep whitelist (everything else is deleted):**
   1. Legal/license headers.
