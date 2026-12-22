@@ -1,6 +1,6 @@
 ---
 name: review
-description: Load before merge, or whenever a diff needs an independent check of approach validity, bugs, security, and blast radius beyond the diff, scaled to risk.
+description: Load before merge, or whenever a diff needs an independent check of approach validity, bugs, security, and blast radius beyond the diff, scaled to risk. Load also before any diff exists, to validate a brief's claims and check blast radius against real callers.
 ---
 
 # Review

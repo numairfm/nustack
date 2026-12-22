@@ -1,6 +1,6 @@
 ---
 name: correct
-description: Load when the same mistake repeats, making it structurally impossible via architecture, types, lint, or tests, and proving each new check fails on a real past mistake.
+description: Load when the same mistake repeats, making it structurally impossible via architecture, types, lint, or tests, and proving each new check fails on a real past mistake. Load also to prune stale repo prose in AGENTS.md, CLAUDE.md, or rules files that restates what code already enforces.
 ---
 
 # Correct

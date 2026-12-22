@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Load before claiming work is done, fixed, passing, or faster, proving behavior on the real artifact (tests, live app, benchmarks) instead of trusting compiles or self-reports.
+description: Load before claiming work is done, fixed, passing, or faster, proving behavior on the real artifact (tests, live app, benchmarks) instead of trusting compiles or self-reports. Load also to bootstrap or audit a scripted user-driver verify-app skill that exercises the app like a real user.
 ---
 
 # Verify
