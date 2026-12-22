@@ -1,6 +1,6 @@
 ---
 name: correct
-description: Find mistakes agents keep repeating in a repo and make each one structurally impossible (Architecture -> Types -> Lint naming the fix -> Behavior Test -> Docs last), proving each new check fails on a real past mistake. Also audits and prunes stale repo agent prose (AGENTS.md, rules, docs) or mines durable skill lessons when requested. Use for /correct, after repeating a correction, or when pruning stale agent docs.
+description: Load when the same mistake repeats, making it structurally impossible via architecture, types, lint, or tests, and proving each new check fails on a real past mistake.
 ---
 
 # Correct

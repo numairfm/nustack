@@ -1,6 +1,6 @@
 ---
 name: research
-description: Ground questions and decisions in real code, git/PR history, verified external papers/docs, or workspace-scoped prior sessions. Use for 'how does X work', 'why was Y built this way', 'where should this live', grounding a product/tech idea in real sources, or recalling prior work on a topic.
+description: Load when answering how or why something works, where it should live, or what was decided before, grounding the answer in real code, git/PR history, verified docs, or prior sessions.
 ---
 
 # Research

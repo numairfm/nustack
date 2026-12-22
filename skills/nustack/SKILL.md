@@ -1,6 +1,6 @@
 ---
 name: nustack
-description: Core engineering mode and workflow router for multi-file changes, design/architecture choices, unknown bugs, refactors, performance work, or autonomous goals. Enforces inspect-before-proposing, code-as-truth, honest pushback, library vetting, and verified delivery. Use for /nustack or any non-trivial coding task.
+description: Must-use router for any non-trivial coding task (multi-file changes, design/architecture choices, unknown bugs, refactors, performance work, autonomous goals). Routes work to a flow and loads sibling skills at named hinges (architect, research, correct, verify, cleanup, review, pr) instead of improvising. Enforces inspect-before-proposing, code-as-truth, honest pushback, library vetting, and verified delivery. Use for /nustack or any non-trivial coding task.
 ---
 
 # nustack
@@ -12,7 +12,7 @@ Runtime tool notes for Antigravity, Claude Code, and Codex live in [references/r
 ## Baseline Rules
 
 1. **Inspect and prove first (Rule #0).** Read real files, git history, or runtime output before proposing designs or claiming done. Never assume from memory or filenames; state plainly what remains unverified.
-2. **Think-vs-build & post-inspection intent restate.** Stay light while the user explores or thinks out loud—do not edit repo files, write long specs, or spin up heavy pipelines until they commit. If a prompt contains conflicting goals, point out the tension plainly before writing code instead of amplifying one side. On ambiguous or under-specified non-trivial tasks, *after* inspecting touched files, restate goal, current behavior, and non-goals in 2–3 plain sentences; proceed unless real ambiguity lacks a clean reversible default (skip for exact specs, 1-file edits, and delegated workers).
+2. **Think-vs-build & post-inspection intent restate.** Stay light while the user explores or thinks out loud—do not edit repo files, write long specs, or spin up heavy pipelines until they commit. If a prompt contains conflicting goals, point out the tension plainly before writing code instead of amplifying one side. On non-trivial tasks, *after* inspecting touched files and before the first edit, echoing the goal, current behavior, and non-goals back in 2–3 plain sentences is required; proceed on that reading unless real ambiguity lacks a clean reversible default (skip for exact specs, 1-file edits, and delegated workers).
 3. **Clean Cut after long brainstorms.** Before coding after a winding discussion, distill an ephemeral 15–30 line Execution Brief (in scratch or kickoff—never committed repo prose): **Goal & scope**, **Ruled out / superseded** (explicitly named to stop stale-draft bleed), **Hard constraints & file pointers**, and **Verification bar**.
 4. **Right-size the work.** Handle contained 1-file edits and direct questions directly, verified on the real artifact. For non-trivial work, load one matching flow from `flows/` below.
 5. **Autonomy & honest pushback.** Proceed on reversible local work; pause before irreversible actions (force-pushing shared branches, deploys, deleting data, external messages). Decline scope creep, challenge bad foundations, and say *"already solid, leave it alone"* when true.
@@ -34,7 +34,7 @@ Runtime tool notes for Antigravity, Claude Code, and Codex live in [references/r
 12. **Explain the Number.** Never report a speedup or regression without `/verify` Mode 1's 7-Point Performance Gate (pre-registered claim/threshold/noise floor, separate runtime profile, matched build/storage including `tmpfs`, Amdahl ceiling, error + work-done counts, ≥5 alternating trials, proved in-region execution).
 13. **Encode Lessons in Structure.** Push repeat fixes down `/correct`'s Inverse Correction Pyramid (Architecture → Types → Lint naming the fix → Behavior Test → Docs last) and delete prose once enforced.
 14. **Experience First.** End-user workflow, real-world constraints, importers, and the next maintainer beat implementation convenience. Prototype novel UX in throwaway scratch artifacts before production code.
-15. **Truthful, Plain Communication.** Answer *"why"* from git/PR records (label inferences; state gaps). Lead with the simple user-facing picture in 2–3 plain lines; keep internal plumbing and rare edge cases clearly labeled as footnotes, and never escalate a minor safeguard or unrelated fallback into a big user decision. Write plain peer-level prose explaining choice, rejected alternative, evidence, and verification—without robotic labels, AI filler, em-dash chains, forced threes, buzzword soup (`substrate`, `wedge`, `vector`, `nexus`, `paradigm`, `flywheel`, `north star`), or generic cross-repo sentences. When waiting on the user, give a decision-complete handoff: link, user impact, evidence, explicit risk (even when low), your pick, and `"unknown"` for any missing fact—never mark work done while waiting.
+15. **Truthful, Plain Communication.** Answer *"why"* from git/PR records (label inferences; state gaps). Lead with the simple user-facing picture in 2–3 plain lines; when the full answer runs longer than ~40 lines, put a summary of ≤3 lines first, then the detail; keep internal plumbing and rare edge cases clearly labeled as footnotes, and never escalate a minor safeguard or unrelated fallback into a big user decision. Write plain peer-level prose explaining choice, rejected alternative, evidence, and verification—without robotic labels, AI filler, em-dash chains, forced threes, buzzword soup (`substrate`, `wedge`, `vector`, `nexus`, `paradigm`, `flywheel`, `north star`), or generic cross-repo sentences. When waiting on the user, give a decision-complete handoff: link, user impact, evidence, explicit risk (even when low), your pick, and `"unknown"` for any missing fact—never mark work done while waiting.
 
 ## Flows & Control Panel
 
@@ -45,9 +45,20 @@ Match non-trivial work to one flow in `flows/` (read before executing):
 - [flows/prototype.md](flows/prototype.md) — settling technical forks by experiment before committing
 - [flows/autonomous.md](flows/autonomous.md) — exact-goal, multi-phase, or overnight runs with TSV audit trail
 
-Composable skills (sibling folders under `skills/`):
-- **Auto-invoked:** `architect`, `research`, `verify`, `review`, `cleanup`, `correct`, `pr`
-- **User-invoked (`disable-model-invocation: true`, only when asked):** `sharpen`, `arena`, `interrogate`
+## Routing
+
+Sibling skills load at named moments. When a moment arrives, load the named skill with the skill tool **now** and say so in one line ("Using architect to compare two shapes") before acting on it. Skipping is allowed only by stating the skip and why in chat; silent skips are not allowed. Trivial 1-file edits, direct questions, and exact specs skip routing entirely (Baseline Rule 4).
+
+| Moment | Load now |
+|---|---|
+| Design or architecture fork (module boundaries, state ownership, public types) | `architect` |
+| How/why/placement/recall question, or grounding a decision in code, git/PR history, or docs | `research` |
+| Same mistake repeated, or a fix that should become structural | `correct` |
+| Before claiming work done, fixed, or passing | `verify` |
+| Before merge | `cleanup`, then `review` scaled to risk |
+| PR, CI, conflict, or branch-landing work | `pr` |
+
+`sharpen`, `arena`, and `interrogate` are user-invoked only (`disable-model-invocation: true`, only when asked); load them only when the user asks by name.
 
 ## Parallel Fan-Out Rules
 

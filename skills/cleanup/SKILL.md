@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: "Two-phase diff cleanup: isolated comment audit with external-rule HOLD protection and structural MUST KILL flags, followed by diff-scoped AI-slop and prose cleanup with verify-and-revert. Use when asked to deslop, audit comments, or clean a branch diff before merging."
+description: Load before merge to clean a branch diff, removing comment rot and AI slop in two separated phases (comment audit, then slop cleanup) without changing behavior.
 ---
 
 # Cleanup

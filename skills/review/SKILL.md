@@ -1,6 +1,6 @@
 ---
 name: review
-description: Adaptive independent code review covering approach validity, library vetting, bugs, security, code-judo maintainability, and beyond-the-diff blast radius. Use when reviewing a branch or PR, checking what a change could break outside the diff, vetting a diff before merge, or validating assertions about existing code before design.
+description: Load before merge, or whenever a diff needs an independent check of approach validity, bugs, security, and blast radius beyond the diff, scaled to risk.
 ---
 
 # Review

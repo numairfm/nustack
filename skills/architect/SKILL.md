@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Sketch types, interfaces, state ownership, and module boundaries before writing non-trivial code, comparing two competing shapes and keeping the sketch honest as implementation evolves. Use for /architect, 'design this architecture/API/state model', or any change crossing module boundaries where jumping to code would lock in the wrong shape.
+description: Load when a design or architecture fork crosses module boundaries, state ownership, or public types, comparing two competing shapes before code locks in the wrong one.
 ---
 
 # Architect

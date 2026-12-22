@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Verification discipline for proving behavior on the real artifact (tests, live app, benchmarks) and composing with any repo-local verify-app skill or test harness. Also bootstraps or audits a repo's user-driver verification skill. Use when verifying a fix or feature, checking a performance claim, running TDD, or creating/updating a repo's verify-app skill.
+description: Load before claiming work is done, fixed, passing, or faster, proving behavior on the real artifact (tests, live app, benchmarks) instead of trusting compiles or self-reports.
 ---
 
 # Verify
