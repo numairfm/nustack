@@ -2,3 +2,5 @@
 evals/tmp/
 .DS_Store
 *.tmp
+__pycache__/
+*.pyc

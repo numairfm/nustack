@@ -252,10 +252,22 @@ for path in skills:
 # Verify required non-markdown-linked assets inside skills/nustack/
 worker_md = os.path.join(root, "skills", "nustack", "worker.md")
 log_sh = os.path.join(root, "skills", "nustack", "scripts", "log.sh")
+check_py = os.path.join(root, "skills", "nustack", "scripts", "check-nustack.py")
 if not os.path.isfile(worker_md):
     errors.append("missing required asset: skills/nustack/worker.md")
 if not (os.path.isfile(log_sh) and os.access(log_sh, os.X_OK)):
     errors.append("missing or non-executable required asset: skills/nustack/scripts/log.sh")
+if not (os.path.isfile(check_py) and os.access(check_py, os.X_OK)):
+    errors.append("missing or non-executable required asset: skills/nustack/scripts/check-nustack.py")
+
+# Verify every sibling SKILL.md carries a Router tie-back to nustack's Skill Menu (no out-of-skill markdown link)
+for path in skills:
+    dirname = os.path.basename(os.path.dirname(path))
+    if dirname == "nustack":
+        continue
+    text = open(path, encoding="utf-8").read()
+    if "Router tie-back" not in text or "nustack" not in text or "Skill Menu" not in text:
+        errors.append(f"{dirname}/SKILL.md missing nustack Router tie-back referencing Skill Menu")
 
 if os.path.isdir(os.path.join(root, "agents")):
     errors.append("unexpected agents/ directory (Antigravity loads tool-less plugin agents read-only)")
@@ -336,6 +348,112 @@ assert row[2] == "'=SUM(A1)", f"formula not neutralized: {row[2]!r}"
 assert row[3] == "line1 line2", f"newline not flattened: {row[3]!r}"
 assert row[5] == "'+ok", f"leading + not neutralized: {row[5]!r}"
 print("PASS  log.sh verified (6 columns, formula injection neutralized, newlines flattened)")
+PY
+
+# 4b. Validate check-nustack.py (kickoff, hook-stdin, text em-dash/terms/fences, loops+pivot) & triggers.json
+python3 - "$REPO_ROOT" "$TMP_LOG" <<'PY' || FAILURES=$((FAILURES + 1))
+import json, os, subprocess, sys
+root, tmp = sys.argv[1], sys.argv[2]
+chk = os.path.join(root, "skills", "nustack", "scripts", "check-nustack.py")
+
+# kickoff: bad (missing worker.md + Model override, duplicate model key, invalid/non-object JSON, non-string prompt) must fail exit 2 on --hook-stdin
+for bad_in in [
+    json.dumps({"tool_input": {"Prompt": "Do work", "Model": "pro"}}),
+    json.dumps({"tool_input": {"Prompt": "Read /x/worker.md", "Model": "inherit", "model": "pro"}}),
+    "{not-json",
+    "[]",
+    json.dumps({"tool_input": {"Prompt": 123}}),
+]:
+    r = subprocess.run([chk, "kickoff", "--hook-stdin"], input=bad_in, capture_output=True, text=True)
+    assert r.returncode == 2, f"expected exit 2 for {bad_in!r}, got {r.returncode}: {r.stderr}"
+
+# kickoff: plain prompt file starting with '{context}' must still be checked as plain text
+brace_p = os.path.join(tmp, "brace_prompt.txt")
+open(brace_p, "w", encoding="utf-8").write("{context} Read /abs/worker.md before anything else.\n")
+r_bp = subprocess.run([chk, "kickoff", brace_p], capture_output=True, text=True)
+assert r_bp.returncode == 0, r_bp.stderr
+
+good_k = subprocess.run(
+    [chk, "kickoff", "--hook-stdin"],
+    input=json.dumps({"tool_input": {"Prompt": "Read /abs/worker.md before anything else.\nDo work", "Model": "inherit"}}),
+    capture_output=True, text=True,
+)
+assert good_k.returncode == 0, good_k.stderr
+
+# text: em dash & banned term must fail; clean + nested 4-backtick / tilde fences with --skip-code must pass
+bad_txt = os.path.join(tmp, "bad.md")
+open(bad_txt, "w", encoding="utf-8").write("Hello \u2014 world\nUsing pi-kit permissions.\n")
+r_bt = subprocess.run([chk, "text", "--terms", "pi-kit permissions", bad_txt], capture_output=True, text=True)
+assert r_bt.returncode == 1 and "em dash" in r_bt.stderr and "pi-kit permissions" in r_bt.stderr, r_bt.stderr
+
+ok_txt = os.path.join(tmp, "ok.md")
+open(ok_txt, "w", encoding="utf-8").write(
+    "Clean plain line.\n"
+    "````md\n```\ninside \u2014 nested\n```\nstill \u2014 inside\n````\n"
+    "~~~\n```\ntilde \u2014 fence\n~~~\n"
+)
+r_ot = subprocess.run([chk, "text", "--skip-code", "--terms", "pi-kit permissions", ok_txt], capture_output=True, text=True)
+assert r_ot.returncode == 0, r_ot.stderr
+
+# loops: missing columns fail; unpivoted 2 fails fail; fail_no_pivot does NOT reset; QUOTE_NONE preserves raw quotes
+bad_hdr = os.path.join(tmp, "bad_hdr.tsv")
+open(bad_hdr, "w", encoding="utf-8").write("a\tb\n1\t2\n")
+assert subprocess.run([chk, "loops", bad_hdr], capture_output=True, text=True).returncode == 1
+
+raw_q = os.path.join(tmp, "raw_q.tsv")
+open(raw_q, "w", encoding="utf-8").write(
+    "ts\tphase\tdecision\twhy\tevidence\tresult\n"
+    '1\tu1\tfix_perm_regex_r1\t"unclosed quote\tf:1\tfail\n'
+    "2\tu2\tfix_perm_regex_r2\tb\tf:2\tfail\n"
+)
+assert subprocess.run([chk, "loops", raw_q], capture_output=True, text=True).returncode == 1
+
+no_piv = os.path.join(tmp, "no_piv.tsv")
+open(no_piv, "w", encoding="utf-8").write(
+    "ts\tphase\tdecision\twhy\tevidence\tresult\n"
+    "1\tu1\tfix_perm_regex_r1\ta\tf:1\tfail\n"
+    "2\tu2\tfix_perm_regex_r2\tb\tf:2\tfail_no_pivot\n"
+)
+assert subprocess.run([chk, "loops", no_piv], capture_output=True, text=True).returncode == 1
+
+# loops: 3-word pivot resets only its exact key, never unrelated keys
+tsv = os.path.join(tmp, "loops.tsv")
+open(tsv, "w", encoding="utf-8").write(
+    "ts\tphase\tdecision\twhy\tevidence\tresult\n"
+    "1\tu1\tfix_ui_button_color_r1\ta\tf:1\tfail\n"
+    "2\tu2\tfix_ui_button_color_r2\tb\tf:2\tfail\n"
+    "3\tpivot\tpivot_ui_button_color\tc\tf:3\tpivoted\n"
+    "4\tu3\tupdate_test_fixture_a\td\tf:4\tno_issues\n"
+    "5\tu4\tupdate_test_fixture_b\te\tf:5\tno_issues\n"
+)
+r_lp = subprocess.run([chk, "loops", tsv], capture_output=True, text=True)
+assert r_lp.returncode == 0, r_lp.stderr
+
+open(tsv, "a", encoding="utf-8").write(
+    "6\tu5\tfix_ui_r1\ta\tf:6\tfail\n"
+    "7\tu6\tfix_ui_r2\tb\tf:7\tfail\n"
+    "8\tpivot\tpivot_ui_button_color\tc\tf:8\tpivoted\n"
+)
+r_no_wipe = subprocess.run([chk, "loops", tsv], capture_output=True, text=True)
+assert r_no_wipe.returncode == 1 and "'ui'" in r_no_wipe.stderr, r_no_wipe.stderr
+
+# evals/triggers.json schema + score-triggers.py self-check
+triggers = json.load(open(os.path.join(root, "evals", "triggers.json"), encoding="utf-8"))
+valid_allowed = {
+    p
+    for p in os.listdir(os.path.join(root, "skills"))
+    if os.path.isfile(os.path.join(root, "skills", p, "SKILL.md"))
+} | {"none", "frontend-design", "git-commit", "find-skills", "verify-app", "tauri-v2"}
+assert len({c["id"] for c in triggers}) == len(triggers), "duplicate trigger IDs"
+for c in triggers:
+    assert c.get("id") and c.get("category") and c.get("prompt") and c.get("allowed"), c
+    assert set(c["allowed"]).issubset(valid_allowed), c
+    assert set(c.get("forbidden", [])).issubset(valid_allowed), c
+preds_p = os.path.join(tmp, "preds.json")
+json.dump([{"id": c["id"], "selected": c["allowed"][0]} for c in triggers], open(preds_p, "w", encoding="utf-8"))
+r_st = subprocess.run([sys.executable, os.path.join(root, "evals", "score-triggers.py"), os.path.join(root, "evals", "triggers.json"), preds_p], capture_output=True, text=True)
+assert r_st.returncode == 0, r_st.stdout + r_st.stderr
+print(f"PASS  check-nustack.py verified (kickoff, hook-stdin, text/fences, loops+pivot) & triggers.json scored ({len(triggers)} cases)")
 PY
 
 # 5. Sandbox-test install.sh (install, idempotent rerun, refuse clobber, uninstall)

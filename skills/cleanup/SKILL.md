@@ -5,6 +5,8 @@ description: Load before merge to clean a branch diff, removing comment rot and 
 
 # Cleanup
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (typically `review` and `verify`).
+
 Remove comment rot, workaround alibis, and AI-generated code/prose slop from your diff without changing behavior (except fixing accepted `MUST KILL` workarounds). Keep **Phase 1** and **Phase 2** strictly separate so comment auditing never loses its delete-by-default edge or silently mutates application logic.
 
 ## Scope

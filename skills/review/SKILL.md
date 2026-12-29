@@ -5,6 +5,8 @@ description: Load before merge, or whenever a diff needs an independent check of
 
 # Review
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `correct` on repeated patterns, `verify`, `pr`).
+
 Audit code honestly, scaled to risk. Never rubber-stamp bad foundations just because local tests pass, and never invent nitpicks when code is already solid.
 
 ## Tier Selection (Adaptive — Two-Way vs. One-Way Doors)

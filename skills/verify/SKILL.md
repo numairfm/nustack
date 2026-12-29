@@ -5,12 +5,15 @@ description: Load before claiming work is done, fixed, passing, or faster, provi
 
 # Verify
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `correct` after 2 failures, `cleanup`, `review`, `pr`).
+
 Prove behavior against the real running artifact—never "it compiles" or a self-report. Pick the explicit mode that matches the job so test restraint, harness creation, and read-only audits never collide.
 
 ## Mode 1: `prove` (Real Behavior, Pragmatic TDD, Perf Claims)
 
 - **Use repo harnesses first:** Check for a project-local `verify-app` skill (`.agents/skills/verify-app/SKILL.md` or `.claude/skills/verify-app/SKILL.md`), `features/README.md`, or existing test harness (Playwright, Vitest, etc.) and compose with it for UI/CLI/service proof instead of inventing ad-hoc checks.
 - **Real surface, real state:** Exercise the actual user-facing path (CLI, HTTP, UI, tests) and read full exit codes and outputs—`| tail -1` and self-echo prove nothing. `INCONCLUSIVE` is never a pass.
+- **UI pixels & product copy:** For visual or UI work, HTML previews, mockups, and constant-asserting unit tests never prove parity. Inspect real rendered pixels side-by-side against the approved reference, and scan user-facing app text for leaked internal/package/rule names and single em dashes.
 - **Quote failure content, not the assertion expression:** *"Red is a colour, not a measurement."* When proving a failing test (TDD or regression), quote the actual diff/error proving it failed for the predicted reason. Never weaken assertions or edit tests to match broken code.
 - **Stronger test tiers & mutation check:** Favor integration/E2E checks over brittle unit mocks when fast; use property-based, differential, or snapshot/golden tests for parsers, serializers, and refactors. For new critical checks, temporarily break the guarded code (or confirm a known-bad case) and verify the check actually fails.
 - **Pragmatic TDD restraint:** Write a failing test first when a bug has a cheap local test target; skip heavy E2E scaffolding for tiny fixes. **Prefer no new test over a bad test** (mock-tautologies, internal-pinning, timing/global-state flakes, or throwaway assertions); use the closest executable check instead.

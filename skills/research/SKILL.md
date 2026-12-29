@@ -5,6 +5,8 @@ description: Load when answering how or why something works, where it should liv
 
 # Research
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `architect`, `verify`, `correct`).
+
 Answer from real evidence, never guesses. Pick the track that fits (or combine them).
 
 ## Track 1: How (Subsystem Mechanics & Placement)

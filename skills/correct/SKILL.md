@@ -5,6 +5,8 @@ description: Load when the same mistake repeats, making it structurally impossib
 
 # Correct
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `architect`, `verify`, `review`).
+
 Change the repository—or, when explicitly reviewing workflow habits, your skills—so the next agent physically cannot repeat the same mistake.
 
 Assume every future contributor is an agent that sees only the files it opened, copies the nearest example, and takes the shortest path that compiles. Design the repo so a change that looks right from one file is right for the whole repo.

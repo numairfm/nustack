@@ -6,7 +6,12 @@ disable-model-invocation: true
 
 # Sharpen
 
-Return a deeper, sharper prompt—**do not execute the task itself.** Pick the mode that fits the user's request (or combine both when an idea is both fuzzy and ready to execute).
+> **Router tie-back:** When `nustack` is installed, read its Skill Menu and explicitly name the matching skills inside the rewritten prompt you return (`research`, `architect`, `correct`, `verify`, `cleanup`, `review`, `pr`, or recommend manual `/arena` / `/interrogate`).
+
+Return a deeper, sharper prompt, and **do not execute the task itself.**
+- **Conflict guard:** If the user combines `/sharpen` with an execution verb (`go`, `execute`, `build`, `plan and add`, `write it`), **stop**: do not edit files, create branches, write plans, or spawn writing workers. Return only the sharpened prompt and ask one line whether to proceed.
+
+Pick the mode that fits the user's request (or combine both when an idea is both fuzzy and ready to execute).
 
 ## Mode 1: Prompt Sharpen (Default — Deeper, Not Bigger)
 

@@ -5,12 +5,15 @@ description: Load when a design or architecture fork crosses module boundaries, 
 
 # Architect
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `research`, `verify`, `cleanup`, `review`, or recommend manual `/arena` / `/interrogate`).
+
 Design the shape before writing logic so downstream code becomes obvious.
 
 ## 1. Trace & Compare Two Shapes
 
 1. **Trace every touched system first** (callers, state owners, existing canonical utilities, external boundaries). If a brief asserts something about existing code (*"X already handles Y"*), verify it in code or via `/review` blast-radius before designing against it.
 2. **Sketch two genuinely different shapes** (types, function signatures, state ownership, module boundaries)—never rationalize the first shape that comes to mind.
+   - When extending a system built on a host runtime, framework, or OS, make **one of the two shapes "delegate to the host/OS built-in and delete our wrapper."**
    - For a shared package or public API, write the caller's usage example or short README first and work backward to the types.
    - Check whether a hard primitive (parsing, HTML/markdown, dates, crypto, IP/SSRF) belongs in a small vetted library rather than custom code.
 3. **Pick using the selection triad:** choose the shape where:

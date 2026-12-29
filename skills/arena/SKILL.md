@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Arena
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `verify`, `cleanup`, `review`).
+
 When one attempt at a novel UI, architecture, or hard refactor would lock in the wrong shape, run competing candidates in parallel and synthesize the strongest parts cleanly. All subagents inherit the active session's model.
 
 ## Phase A: Frame

@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Interrogate
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `correct` if the same defect recurs twice, `verify` after fixes, `cleanup`, `review`).
+
 Adversaries try to break a change or design. **A finding survives only when an actual run proves it.** Report findings only—**do not apply fixes.**
 
 ## 1. Frame & Intent
@@ -34,5 +36,5 @@ Give every adversary the scope, the restated intent, and this exact brief:
 ## 4. Output
 
 - **Intent:** the restated intent.
-- **Verified findings:** for each surviving finding, the exact command, its reproduced output, how it breaks intent, and which adversary found it. State **"No verified findings"** when none survive.
+- **Verified findings:** for each surviving finding, include a **rerun receipt** (coordinator's own clean temp worktree, exact command, exit code, and reproduced output), how it breaks intent, and which adversary found it. Findings lacking a coordinator rerun receipt are **unverified** and must move to **Dropped**. State **"No verified findings"** when none survive.
 - **Dropped:** per-adversary count of dropped claims and why each was dropped (prevents silent suppression).

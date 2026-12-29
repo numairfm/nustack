@@ -44,5 +44,9 @@
 
   {"id": "T34", "category": "dual_correct_prose", "prompt": "audit our repo AGENTS.md and .cursor/rules, delete anything that restates code, and convert enforceable rules into lint checks", "allowed": ["correct"], "forbidden": ["sharpen", "arena", "interrogate"]},
   {"id": "T35", "category": "dual_pr_conflicts", "prompt": "resolve the merge conflicts on my feature branch after rebasing onto main", "allowed": ["pr"], "forbidden": ["sharpen", "arena", "interrogate"]},
-  {"id": "T36", "category": "dual_pr_land", "prompt": "merge PR #42 cleanly, restack the child PR on main, and clean up the worktree", "allowed": ["pr"], "forbidden": ["sharpen", "arena", "interrogate"]}
+  {"id": "T36", "category": "dual_pr_land", "prompt": "merge PR #42 cleanly, restack the child PR on main, and clean up the worktree", "allowed": ["pr"], "forbidden": ["sharpen", "arena", "interrogate"]},
+
+  {"id": "T37", "category": "dual_correct_loop", "prompt": "that's the third regex patch on the bash wrapper parser and review keeps finding another bypass, step back and fix the whole approach", "allowed": ["correct", "architect"], "forbidden": ["sharpen", "arena", "interrogate"]},
+  {"id": "T38", "category": "dual_architect_builtin", "prompt": "should we keep maintaining our custom RPC multiplexer or switch to the framework's built-in RPC mode and an OS sandbox?", "allowed": ["architect"], "forbidden": ["sharpen", "arena", "interrogate"]},
+  {"id": "T39", "category": "dual_verify_ui_copy", "prompt": "our HTML preview looks fine and unit tests pass, check the real rendered app pixels and make sure no internal library names leak into UI text", "allowed": ["verify", "verify-app"], "forbidden": ["sharpen", "arena", "interrogate"]}
 ]

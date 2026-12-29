@@ -5,6 +5,8 @@ description: Load for any PR, CI, conflict, or branch-landing task, picking one 
 
 # PR
 
+> **Router tie-back:** When `nustack` is installed, check its Skill Menu and explicitly name any follow-up skill before moving on (e.g., `cleanup`, `review`, `verify`).
+
 Handle git, PRs, CI, and landing with strict safety invariants. **Pick one explicit mode below** so read/triage runs never silently rewrite history or merge.
 
 ## Mode 1: `prepare` (Open or Ready a PR)
