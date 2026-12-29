@@ -13,7 +13,7 @@ Return a deeper, sharper prompt, and **do not execute the task itself.**
 
 Pick the mode that fits the user's request (or combine both when an idea is both fuzzy and ready to execute).
 
-## Mode 1: Prompt Sharpen (Default — Deeper, Not Bigger)
+## Mode 1: Prompt Sharpen (Default: Deeper, Not Bigger)
 
 Before rewriting the prompt, answer four concrete things concisely:
 1. **What a top professional would do here** that the user is not asking for.
@@ -28,7 +28,7 @@ Then rewrite the prompt to ask for exactly that:
 
 ## Mode 2: Vocabulary Reframe (Unfamiliar Domain or Fuzzy Vision)
 
-Start from the user's actual files, code, and description—not a summary.
+Start from the user's actual files, code, and description, not a summary.
 
 If the description could name more than one problem, first list the 2–3 candidate problems, each with its exact expert term and the **distinguishing sign** separating them. Frame the likeliest one and state why.
 

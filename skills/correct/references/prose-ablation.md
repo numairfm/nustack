@@ -1,4 +1,4 @@
-# Correct Reference — Optional Blinded Repo Prose Ablation
+# Correct Reference: Optional Blinded Repo Prose Ablation
 
 Run this protocol **only after explicit user approval for the eval spend** (3 conditions × 3 replicates per task). Use it to prove empirically whether remaining unstructured repo prose (`AGENTS.md`, rules, project skills) actually earns its context window.
 
